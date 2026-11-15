@@ -3,6 +3,10 @@
 Everything needed to fill in the **Enter a Submission** form at
 <https://qnx.devpost.com/>. Copy-paste the blocks below.
 
+> **Story questions** (Inspiration, What it does, How we built it, Challenges,
+> Accomplishments, What we learned, What's next): ready-to-paste first-person
+> answers live in [`DEVPOST_STORY.md`](../DEVPOST_STORY.md).
+
 **Submission window:** November 2, 2026 (11:00 am ET) – **December 15, 2026
 (2:00 pm ET)**. Judging January 15–29, 2027; winners on or around
 February 4, 2027. This project and its codelab were authored in November 2026,
