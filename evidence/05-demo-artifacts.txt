@@ -1,0 +1,9 @@
+  adaptive-partition           NON-DETERMINISTIC  misses=  2
+  brake-by-wire                NON-DETERMINISTIC  misses=  2
+  hello-qnx                    DETERMINISTIC      misses=  0
+  infusion-pump                DETERMINISTIC      misses=  0
+  multicore-affinity           DETERMINISTIC      misses=  0
+  sporadic-server              NON-DETERMINISTIC  misses=  3
+
+Demo artifacts written to /tmp/chronoscope-demo-linux
+Flagship proof: 2 -> 0 deadline misses, 18 configurations simulated

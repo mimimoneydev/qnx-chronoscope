@@ -350,7 +350,9 @@ fits "Developer Tooling & Host Tools", and applies QNX 8.0 APIs/SDKs throughout.
    with `traceprinter`-compatible sample artifacts), the buildfile lint and all
    71 tests were executed. `target/README.md` contains an explicit
    verified-vs-requires-hardware table. Judges with SDP 8.0 can build in four
-   commands.
+   commands; `LINUX_RUNBOOK.md` and `linux/` give the full copy-paste path to
+   close this gap on Ubuntu x86_64 + QEMU, and `evidence/SUMMARY.md` tracks
+   which artifacts have actually been captured (currently host-side only).
 2. **Simulator, not an emulator.** Absolute WCET must be measured on a target;
    the report says so. The autopilot's "verified fix" is verified against the
    modelled Neutrino scheduler by re-simulation, not against `procnto`.

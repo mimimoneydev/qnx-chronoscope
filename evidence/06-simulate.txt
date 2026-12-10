@@ -1,0 +1,3 @@
+Simulated brake-by-wire: 15 jobs, 205 kernel events, 81 segments
+  wrote /Users/mike/Desktop/Hackathons/Codegeist 2026/code/qnx-chronoscope/evidence/simulated.json
+  wrote /Users/mike/Desktop/Hackathons/Codegeist 2026/code/qnx-chronoscope/evidence/simulated-traceprinter.txt

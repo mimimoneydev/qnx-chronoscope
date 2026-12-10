@@ -355,6 +355,11 @@ buildfile linting and every CLI command.
   a claim of ISO 26262 / IEC 62304 / DO-178C compliance.
 * The QNX target C code requires QNX SDP 8.0 to compile (`qcc` is not available
   in a generic CI environment). Everything host-side runs anywhere with Python.
+* A genuine on-target QNX 8.0 capture is **not yet included**.
+  [`LINUX_RUNBOOK.md`](LINUX_RUNBOOK.md) plus the scripts in `linux/` are the
+  copy-paste plan for producing one on Ubuntu x86_64 + QEMU; `evidence/` holds
+  real host-side transcripts only, and its generated `SUMMARY.md` marks every
+  target item `NOT YET CAPTURED` until it exists.
 * The Anomaly detectors are deliberately small, deterministic and explainable;
   Chronoscope does not send timing data to any external service.
 
@@ -368,6 +373,9 @@ buildfile linting and every CLI command.
 * Full requirements-to-artifact compliance matrix, Devpost submission text and
   the "Evidence of QNX use" block: [`docs/SUBMISSION.md`](docs/SUBMISSION.md).
 * Architecture notes: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+* Reproducing the QNX 8.0 target build, trace capture and footage on Linux:
+  [`LINUX_RUNBOOK.md`](LINUX_RUNBOOK.md); evidence status in
+  [`evidence/SUMMARY.md`](evidence/SUMMARY.md).
 
 ## License
 

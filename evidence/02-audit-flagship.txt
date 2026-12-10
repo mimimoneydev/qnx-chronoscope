@@ -1,0 +1,32 @@
+====================================================================
+  CHRONOSCOPE DETERMINISM AUDIT  brake-by-wire
+====================================================================
+  Verdict : NON-DETERMINISTIC    Score : 57.0/100
+  Jobs    : 15/15 completed    Deadline misses : 2 (13.33%)
+  WCET    : 2500.0 us    Max jitter : 1800.0 us    Max lateness : 1300.0 us
+  Inversions : 12    longest 1800.0 us    CPU : 55.25%
+  QNX IPC : 10 MsgSend, 10 MsgReply, 0 PI boosts, 3 ISRs
+--------------------------------------------------------------------
+  FINDINGS
+  [CRITICAL] DEADLINE_MISS: 2 of 15 jobs miss their deadline
+             Worst lateness 1300 us; affected threads: pedal_sampler (2). Worst-case response time 2500 us.
+             fix: Run `chronoscope fix` to derive a priority/inheritance/partition configuration verified by counterfactual re-simulation on the modelled scheduler, then re-audit. Calibrate against a real QNX 8.0 target trace with `chronoscope reconcile`.
+  [HIGH    ] PRIORITY_INVERSION: 12 priority-inversion episode(s), longest 1800 us
+             pedal_sampler (prio 50) was STATE_REPLY on brake while diag_logger (prio 30) ran for 1800 us.
+             fix: Enable QNX message-driven priority inheritance (remove _NTO_CHF_FIXED_PRIORITY), grant PROCMGR_AID_PRIORITY to the server, or raise the server's base priority.
+  [HIGH    ] FIXED_PRIORITY_CHANNEL: Channel 'brake' disables priority inheritance
+             _NTO_CHF_FIXED_PRIORITY is set while 1 higher-priority client(s) send to a lower-priority server (brake_server). This is the classic unbounded priority inversion.
+             fix: Clear _NTO_CHF_FIXED_PRIORITY, or use pthread_mutexattr_setprotocol(PTHREAD_PRIO_INHERIT).
+  [MEDIUM  ] TIMING_ANOMALY: latency_spike on pedal_sampler (job #0, 2500.0 us)
+             robust z=2571.43 (median=700.0us, MAD-sigma=0.700us); response time is 3.6x baseline
+             fix: Compare with a traceprinter dump from the QNX 8.0 target using `chronoscope reconcile`.
+  [MEDIUM  ] TIMING_ANOMALY: latency_spike on pedal_sampler (job #6, 870.0 us)
+             robust z=242.86 (median=700.0us, MAD-sigma=0.700us); response time is 1.2x baseline
+             fix: Compare with a traceprinter dump from the QNX 8.0 target using `chronoscope reconcile`.
+  [MEDIUM  ] TIMING_ANOMALY: latency_spike on pedal_sampler (job #8, 2500.0 us)
+             robust z=2571.43 (median=700.0us, MAD-sigma=0.700us); response time is 3.6x baseline
+             fix: Compare with a traceprinter dump from the QNX 8.0 target using `chronoscope reconcile`.
+  [LOW     ] ISR_TO_IST_LATENCY: Maximum ISR-to-IST latency 20 us
+             Interrupt stubs are non-preemptible on this model; the IST is released after the stub and any higher-priority in-kernel ISTs.
+             fix: Keep the ISR stub minimal; do the work in the IST (QNX InterruptAttachEvent / SIGEV_INTR).
+====================================================================

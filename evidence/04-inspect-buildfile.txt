@@ -1,0 +1,16 @@
+====================================================================
+  QNX 8.0 BUILDFILE DETERMINISM CHECK  (100.0/100)
+====================================================================
+  [PASS] VIRTUAL                    Image declares a [virtual=...] bootstrap line
+  [PASS] ARCH_64                    Targets a QNX 8.0 64-bit architecture (x86_64 or aarch64le)
+  [PASS] INSTRUMENTED_KERNEL        Instrumented microkernel procnto-smp-instr is booted
+  [PASS] STARTUP_SCRIPT             Startup script orders system services
+  [PASS] SLOGGER2                   slogger2 is started/included for structured event capture
+  [PASS] LIBC                       C runtime shared objects are present in the image
+  [PASS] ENV_PATH                   PATH / LD_LIBRARY_PATH configured for the target
+  [PASS] TRACELOGGER                tracelogger present for kernel-event capture
+  [PASS] PROBE                      Chronoscope QNX-side probe / resource manager is in the image
+  [PASS] PRIORITY_CEILING           procnto -P ceiling is explicit (non-default priorities)
+  [PASS] ABILITY                    Security policy / procmgr abilities declared
+  [PASS] MODEL_PRIORITY_VS_BOOT     All model priorities (60 max) fit boot ceiling 64
+====================================================================

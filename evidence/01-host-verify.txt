@@ -1,0 +1,8 @@
+................................................s......................
+----------------------------------------------------------------------
+Ran 71 tests in 1.023s
+
+OK (skipped=1)
+
+Self-verification: 71 tests, 0 failures, 0 errors, 1 re-entrancy guard skipped
+  (run `python3 -m unittest discover -s tests` to execute all 71 cases including the CLI verifier test)

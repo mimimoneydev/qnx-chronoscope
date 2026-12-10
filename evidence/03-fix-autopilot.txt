@@ -1,0 +1,23 @@
+  round 1: evaluating candidate QNX configurations...
+    applied channel: brake.fixed_priority True -> False -> score 100.0
+====================================================================
+  CHRONOSCOPE DETERMINISM AUTOPILOT
+====================================================================
+  Candidates simulated : 18    Rounds : 1    Time : 0.021s
+  Verified fix        : YES
+--------------------------------------------------------------------
+  metric                            BEFORE         AFTER
+  verdict                   NON-DETERMINISTIC DETERMINISTIC
+  score                               57.0         100.0
+  deadline misses                        2             0
+  max lateness (us)                 1300.0           0.0
+  priority inversions                   12             0
+  max inversion (us)                1800.0           0.0
+--------------------------------------------------------------------
+  PATCHES
+  1. channel: brake.fixed_priority True -> False
+     why: Remove _NTO_CHF_FIXED_PRIORITY so the server inherits the priority of its highest-priority client.
+     ref: C Library Reference > ChannelCreate()
+====================================================================
+  wrote fixed model: /Users/mike/Desktop/Hackathons/Codegeist 2026/code/qnx-chronoscope/evidence/brake-by-wire.fixed.toml
+  wrote /Users/mike/Desktop/Hackathons/Codegeist 2026/code/qnx-chronoscope/evidence/proof-host.html
