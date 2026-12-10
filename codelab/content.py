@@ -12,7 +12,8 @@ from __future__ import annotations
 
 TITLE = "Find and fix a priority inversion on QNX 8.0"
 SUBTITLE = ("A hands-on codelab: model a brake-by-wire ECU, prove its deadlines "
-            "are unsafe, derive a verified QNX configuration fix, then reconcile "
+            "are unsafe, derive a QNX configuration fix verified by "
+            "re-simulation, then reconcile "
             "against a real QNX 8.0 target trace.")
 DURATION = "~40 minutes"
 LEVEL = "Intermediate"
@@ -25,8 +26,9 @@ OBJECTIVES = [
     "`_NTO_CHF_FIXED_PRIORITY` and read the timing evidence.",
     "Explain QNX message-driven priority inheritance, `PROCMGR_AID_PRIORITY` "
     "and the `procnto -P` unprivileged priority ceiling.",
-    "Derive a minimal configuration fix that is **counterfactually verified** "
-    "by re-simulation, not suggested by guesswork.",
+    "Derive a minimal configuration fix that is **verified by counterfactual "
+    "re-simulation on the modelled scheduler**, not suggested by guesswork "
+    "(calibration against a real QNX 8.0 target is a separate step).",
     "Capture `traceprinter` / `slog2info` / `pidin` output on QNX 8.0 (QEMU or "
     "Raspberry Pi 5) and reconcile it with the model.",
     "Lint a `mkifs` buildfile for boot-time determinism hazards.",
@@ -86,9 +88,9 @@ python3 -m chronoscope verify
             out("""
 Chronoscope 1.0.0 -- QNX 8.0 determinism workbench
 ...
-Ran 69 tests in ~5s
+Ran 71 tests in ~5s
 OK
-Self-verification: 69 tests, 0 failures, 0 errors
+Self-verification: 71 tests, 0 failures, 0 errors
 """, "Expected output (abbreviated)"),
             note("`verify` runs the bundled scheduler-semantics suite. If it "
                  "fails, stop here and fix the environment before continuing.",
@@ -429,16 +431,20 @@ python3 -m chronoscope reconcile /tmp/simulated.json /tmp/qnx-kernel-trace.txt
 """, "Host terminal"),
             out("""
 MODEL / TARGET RECONCILIATION
-  Verdict : DRIFT DETECTED
-  rows    : 15 jobs
+  Verdict : MODEL NEEDS CALIBRATION
+  rows    : 3 threads compared; 1 DRIFT
   ...
 """, "Reconciliation output (shape)"),
-            b("`reconcile` compares per-job release, response and deadline "
-              "outcomes between the simulated trace and the measured QNX "
-              "trace. `ALIGNED` means the model predicts the target; "
-              "`DRIFT DETECTED` means your WCET assumptions, priority "
-              "assignments or boot configuration need revisiting. This is the "
-              "step that turns a nice simulation into a tool you can trust."),
+            b("`reconcile` compares per-thread WCET and jitter between the "
+              "simulated trace and the measured QNX trace. `ALIGNED` means "
+              "**these two files agree** — it only becomes evidence that the "
+              "model predicts the target when the measured trace is a genuine "
+              "target capture, not a re-export of the simulation. "
+              "`MODEL NEEDS CALIBRATION` means your WCET assumptions, priority "
+              "assignments or boot configuration need revisiting; "
+              "`NO COMPARABLE DATA` means the model and trace share no threads. "
+              "This is the step that turns a nice simulation into a tool you "
+              "can trust."),
             note("Priority tags (`prio:<n>`) and process names survive "
                  "export/import, so inversion analysis works on imported "
                  "traces too. On SMP targets, blocked segments are tagged with "

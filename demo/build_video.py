@@ -3,9 +3,12 @@
 
 Everything on screen is real: terminal blocks are captured live from the CLI,
 report panels are headless-Chrome screenshots of the generated standalone HTML,
-and code/buildfile blocks are excerpts of the checked-in QNX sources. Narration
-is generated locally with macOS ``say`` (system voice, no third-party audio).
-No external assets, no music, no network.
+and code/buildfile blocks are excerpts of the checked-in QNX sources. The two
+terminal demonstrations (slides 4 and 7) are rendered as a frame-by-frame
+live-terminal animation: the *actual captured CLI output* streams into the
+terminal window line by line with a cursor, instead of appearing as a static
+still. Narration is generated locally with macOS ``say`` (system voice, no
+third-party audio). No external assets, no music, no network.
 
 Requirements (macOS, used to author the submission video):
     Python 3.11+, Google Chrome (headless), /usr/bin/say, ffmpeg
@@ -88,7 +91,7 @@ def capture_all() -> dict[str, str]:
                 "examples/traces/traceprinter.txt")
     verify_summary = next(
         (l for l in cli("verify").splitlines() if l.startswith("Self-verification")),
-        "Self-verification: 69 tests, 0 failures, 0 errors")
+        "Self-verification: 71 tests, 0 failures, 0 errors")
     return {
         "audit": head(cli("audit", "models/brake-by-wire.toml"), 15),
         "fix": tail(cli("fix", "models/brake-by-wire.toml"), 16),
@@ -169,6 +172,7 @@ pre .warn{color:#e3b341;font-weight:700}
 pre .info{color:#79c0ff;font-weight:700}
 pre .dim{color:#5d6b7d}
 pre .head{color:#8b949e}
+pre .cursor{color:#58a6ff;font-weight:700}
 .shot{background:#0f1722;border:1px solid #2a3646;border-radius:18px;padding:12px;
  box-shadow:0 30px 80px rgba(0,0,0,.5);display:flex;justify-content:center;
  align-items:center;height:540px;max-height:540px;min-height:0;overflow:hidden}
@@ -201,9 +205,18 @@ pre .head{color:#8b949e}
 """
 
 
-def term_block(text: str, title: str) -> str:
+def term_block(text: str, title: str, visible: int | None = None) -> str:
+    """Render captured CLI output in a terminal window.
+
+    ``visible`` reveals only the first N lines and appends a cursor, so a
+    sequence of calls turns real captured output into a live-terminal-style
+    animation. ``None`` renders the complete, final state.
+    """
+    lines = text.splitlines()
+    if visible is not None:
+        lines = lines[:max(0, visible)]
     out = []
-    for line in text.splitlines():
+    for line in lines:
         cls = ""
         if "NON-DETERMINISTIC" in line or "[CRITICAL]" in line:
             cls = "bad"
@@ -220,10 +233,11 @@ def term_block(text: str, title: str) -> str:
         elif line.startswith("Imported") or line.startswith("Model vs"):
             cls = "info"
         out.append(f'<span class="{cls}">{html.escape(line)}</span>')
+    cursor = '<span class="cursor">▌</span>' if visible is not None else ""
     return (f'<div class="term"><div class="chrome">'
             f'<i class="lights"></i><i class="lights l2"></i>'
             f'<i class="lights l3"></i><span class="title">{html.escape(title)}</span>'
-            f'</div><pre>' + "\n".join(out) + '</pre></div>')
+            f'</div><pre>' + "\n".join(out) + cursor + '</pre></div>')
 
 
 def slide(i: int, total: int, title: str, sub: str, body: str) -> str:
@@ -272,9 +286,9 @@ NARRATION = [
     "On a hard real-time OS, a missed deadline is a defect, not a slowdown. "
     "Finding the cause today means reading kernel trace dumps by hand.",
 
-    "Describe the system in TOML. Chronoscope simulates the Neutrino 8.0 "
-    "scheduler, audits every deadline, derives a verified fix, and reconciles "
-    "against a real target.",
+    "Describe the system in TOML. Chronoscope simulates the modelled Neutrino "
+    "8.0 scheduler, audits every deadline, derives a fix verified by "
+    "re-simulation, and reconciles against target traces.",
 
     "Here is real output from the shipped brake-by-wire model. Non-deterministic, "
     "fifty-seven out of one hundred. Two missed deadlines, twelve priority inversions, "
@@ -292,16 +306,17 @@ NARRATION = [
     "measurable improvement.",
 
     "One patch clears fixed priority on the brake channel. Score fifty-seven to one "
-    "hundred, two deadline misses to zero, twelve inversions to zero. "
-    "Counterfactually verified.",
+    "hundred, two deadline misses to zero, twelve inversions to zero, verified "
+    "by re-simulation on the modelled scheduler. Target calibration is next.",
 
     "The repository also ships QNX 8.0 target code: native message passing, a "
     "resource manager, slogger2 instrumentation, and an instrumented mkifs image.",
 
-    "Real QNX artifacts close the loop. Import traceprinter, slog2info and pidin "
-    "output, then reconcile the simulated model against measured target traces.",
+    "The host importers close the loop for traceprinter, slog2info and pidin "
+    "formats. Reconcile the model against a measured QNX target trace once a "
+    "real capture is available; the shipped samples are synthetic.",
 
-    "Everything is reproducible: an eleven-step hands-on codelab, sixty-nine tests, "
+    "Everything is reproducible: an eleven-step hands-on codelab, seventy-one tests, "
     "continuous integration, and an MIT licence.",
 
     "Chronoscope for QNX 8.0. Prove exactly when your code runs. "
@@ -433,7 +448,7 @@ def build_slides(cap: dict[str, str], shots: dict[str, Path]) -> list[str]:
               'QNX message-driven priority inheritance is switched off '
               'by a single channel flag.', lanes_html),
 
-        slide(7, total, 'A fix that is <span class="accent">proven</span>',
+        slide(7, total, 'A fix, <span class="accent">verified in the model</span>',
               'python3 -m chronoscope fix models/brake-by-wire.toml',
               term_block(cap["fix"], "host terminal · live CLI output")),
 
@@ -463,12 +478,51 @@ def build_slides(cap: dict[str, str], shots: dict[str, Path]) -> list[str]:
               '<span class="hl">MIT licence</span> · Python 3.11+ standard library only · '
               '60-second quickstart</div>'
               '<div style="margin-top:60px;display:flex;justify-content:center;gap:18px">'
-              '<span class="pill">Grand Prize</span>'
               '<span class="pill">Developer Tooling &amp; Host Tools</span>'
               '<span class="pill">Best Codelab / Tutorial</span>'
               '<span class="pill">QNX-specific Technologies</span></div>'
               '</div>'),
     ]
+
+
+# ---------------------------------------------------------------------------
+# Live-terminal animation
+# ---------------------------------------------------------------------------
+
+
+def animated_terminal_frames(cap: dict[str, str]) -> dict[int, list[str]]:
+    """Frame sequences for the terminal demonstrations.
+
+    These are not a simulated command line: ``cap`` holds the stdout of CLI
+    commands executed at build time by :func:`capture_all`. Each frame reveals
+    more of that captured output, so the video shows the tool's real output
+    arriving in a terminal while the narration describes it. The still slides
+    returned by :func:`build_slides` remain the final, fully-rendered state.
+    """
+    total = len(NARRATION)
+    specs = [
+        (4, 'The defect, <span class="accent">measured</span>',
+         'python3 -m chronoscope audit models/brake-by-wire.toml',
+         cap["audit"], "host terminal · live CLI output"),
+        (7, 'A fix, <span class="accent">verified in the model</span>',
+         'python3 -m chronoscope fix models/brake-by-wire.toml',
+         cap["fix"], "host terminal · live CLI output"),
+    ]
+    animated: dict[int, list[str]] = {}
+    for idx, title, sub, text, term_title in specs:
+        n = len(text.splitlines())
+        # Reveal two lines per frame; finish on the complete output and hold it.
+        counts = list(range(0, n + 1, 2))
+        if counts[-1] != n:
+            counts.append(n)
+        frames = [slide(idx, total, title, sub,
+                        term_block(text, term_title, visible=k))
+                  for k in counts]
+        frames.append(frames[-1])
+        animated[idx] = frames
+        print(f"  slide {idx:02d}: {len(frames)} live-terminal frames "
+              f"from {n} lines of captured CLI output")
+    return animated
 
 
 # ---------------------------------------------------------------------------
@@ -513,17 +567,33 @@ def make_narration() -> tuple[Path, list[float]]:
     return combined, durations
 
 
-def build_video(slides: list[str], audio: Path, durations: list[float]) -> None:
+def build_video(slides: list[str], audio: Path, durations: list[float],
+                animated: dict[int, list[str]] | None = None) -> None:
+    animated = animated or {}
+    # One list of PNG paths per narration segment. An animated segment has
+    # several frames that share its narration duration; static segments have
+    # exactly one.
+    frame_paths: list[list[Path]] = []
     for i, body in enumerate(slides, 1):
-        hp = WORK / f"s{i:02d}.html"
-        hp.write_text(body, encoding="utf-8")
-        render_png(hp, WORK / f"s{i:02d}.png")
+        variants = animated.get(i, [body])
+        paths: list[Path] = []
+        for j, html_body in enumerate(variants, 1):
+            hp = WORK / f"s{i:02d}_f{j:02d}.html"
+            hp.write_text(html_body, encoding="utf-8")
+            pp = WORK / f"s{i:02d}_f{j:02d}.png"
+            render_png(hp, pp)
+            paths.append(pp)
+        frame_paths.append(paths)
 
     listing = WORK / "slides.txt"
     lines: list[str] = []
-    for i, d in enumerate(durations, 1):
-        lines += [f"file '{WORK / f's{i:02d}.png'}'", f"duration {d:.3f}"]
-    lines.append(f"file '{WORK / f's{len(durations):02d}.png'}'")
+    for d, paths in zip(durations, frame_paths):
+        # Split the narration duration evenly across the segment's frames so
+        # the audio/video timeline is unchanged by the animation.
+        per = d / len(paths)
+        for p in paths:
+            lines += [f"file '{p}'", f"duration {per:.3f}"]
+    lines.append(f"file '{frame_paths[-1][-1]}'")
     listing.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
     silent = WORK / "video-silent.mp4"
@@ -566,11 +636,14 @@ def main() -> int:
     slides = build_slides(cap, shots)
     assert len(slides) == len(NARRATION)
 
+    print("Rendering live-terminal animation...")
+    animated = animated_terminal_frames(cap)
+
     print("Generating narration...")
     audio, durations = make_narration()
 
     print("Encoding H.264/AAC...")
-    build_video(slides, audio, durations)
+    build_video(slides, audio, durations, animated)
     size = OUT_MP4.stat().st_size
     print(f"\nWrote {OUT_MP4} ({size / 1_000_000:.1f} MB), "
           f"{sum(durations):.1f}s — under the 3-minute Devpost limit.")

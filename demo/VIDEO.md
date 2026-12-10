@@ -1,7 +1,7 @@
 # Demo video — upload pack
 
-**File:** `demo/chronoscope-demo.mp4` (H.264 1920×1080 / AAC, ~2 minutes — under
-the Devpost 3-minute limit).
+**File:** `demo/chronoscope-demo.mp4` (H.264 1920×1080 30 fps / AAC,
+`00:02:14.63` — under the Devpost 3-minute limit).
 
 The video is **original**: every terminal block is live CLI output captured at
 build time, every report panel is a screenshot of the generated standalone
@@ -9,6 +9,14 @@ HTML, every code excerpt is copied from this repository, and the narration is
 generated with the built-in macOS system voice. No third-party trademarks,
 logos, stock footage, fonts or music. The QNX name appears only as plain text
 to identify the target platform.
+
+The two terminal demonstrations (slides 4 and 7) are **animated live-terminal
+segments**: the captured CLI output streams into the terminal window line by
+line with a cursor, instead of appearing as a static still. They are rendered
+from `capture_all()` stdout by `animated_terminal_frames()` in
+`demo/build_video.py` — real output, shown as it arrives, not a mockup. Note
+that these are renderings of captured host-side CLI output; they are not a
+screen recording of a QNX target.
 
 Regenerate with `python3 demo/build_video.py` (see the header of that script for
 the macOS/Chrome/ffmpeg prerequisites). The MP4 is checked in, so nobody needs
@@ -34,23 +42,26 @@ Chronoscope for QNX 8.0 — Prove Exactly When Your Code Runs (Devpost Demo)
 
 ```
 Chronoscope is a host-based determinism workbench for QNX Neutrino 8.0.
-It models a real-time system in TOML, simulates the QNX 8.0 scheduler, audits
-every deadline, derives a counterfactually verified QNX configuration fix,
-imports real traceprinter / slog2info / pidin artifacts and publishes a
-standalone offline HTML timing report.
+It models a real-time system in TOML, simulates the modelled QNX 8.0 scheduler,
+audits every deadline, derives a configuration fix verified by counterfactual
+re-simulation, imports traceprinter / slog2info / pidin artifacts and publishes
+a standalone offline HTML timing report. The shipped trace samples are
+synthetic; calibrating the model against a real QNX 8.0 target capture is the
+next step.
 
-Demo (all output is real):
+Demo (all terminal output is real, captured at build time):
   00:00  The problem and the reproducible loop
-  00:20  Audit a brake-by-wire ECU: NON-DETERMINISTIC, 57/100, 2 deadline
-         misses, 12 priority inversions
-  00:40  Offline interactive timing report
-  01:00  Why _NTO_CHF_FIXED_PRIORITY disables QNX message-driven priority
+  00:32  Animated live terminal: audit a brake-by-wire ECU —
+         NON-DETERMINISTIC, 57/100, 2 deadline misses, 12 priority inversions
+  00:44  Offline interactive timing report
+  00:53  Why _NTO_CHF_FIXED_PRIORITY disables QNX message-driven priority
          inheritance
-  01:20  Determinism Autopilot: 18 QNX configurations re-simulated and
-         re-audited, one verified patch
-  01:40  Before/after proof: 57 → 100, 2 → 0 misses, 12 → 0 inversions
-  02:00  QNX 8.0 target C code, mkifs image, trace import, reconciliation,
-         codelab, tests and MIT licence
+  01:05  Animated live terminal: Determinism Autopilot — 18 QNX configurations
+         re-simulated and re-audited, one patch kept
+  01:16  Before/after proof: 57 → 100, 2 → 0 misses, 12 → 0 inversions
+  01:31  QNX 8.0 target C code and the instrumented mkifs image
+  01:43  Trace import, reconciliation and self-verification
+  01:56  Codelab, CI, tests and MIT licence
 
 Repository: https://github.com/mimimoneydev/qnx-chronoscope
 Codelab:    https://mimimoneydev.github.io/qnx-chronoscope/
@@ -81,9 +92,9 @@ traceprinter, slogger2, mkifs, embedded, automotive, DevOps, Devpost, hackathon
    determinism workbench for hard real-time systems.
 2. On a hard real-time OS, a missed deadline is a defect, not a slowdown.
    Finding the cause today means reading kernel trace dumps by hand.
-3. Describe the system in TOML. Chronoscope simulates the Neutrino 8.0
-   scheduler, audits every deadline, derives a verified fix, and reconciles
-   against a real target.
+3. Describe the system in TOML. Chronoscope simulates the modelled Neutrino
+   8.0 scheduler, audits every deadline, derives a fix verified by
+   re-simulation, and reconciles against target traces.
 4. Here is real output from the shipped brake-by-wire model.
    Non-deterministic, fifty-seven out of one hundred. Two missed deadlines,
    twelve priority inversions, and the blocking thread named.
@@ -96,13 +107,14 @@ traceprinter, slogger2, mkifs, embedded, automotive, DevOps, Devpost, hackathon
    configurations, re-simulates and re-audits every one, and keeps only a
    measurable improvement.
 8. One patch clears fixed priority on the brake channel. Score fifty-seven to
-   one hundred, two deadline misses to zero, twelve inversions to zero.
-   Counterfactually verified.
+   one hundred, two deadline misses to zero, twelve inversions to zero, verified
+   by re-simulation on the modelled scheduler. Target calibration is next.
 9. The repository also ships QNX 8.0 target code: native message passing, a
    resource manager, slogger2 instrumentation, and an instrumented mkifs image.
-10. Real QNX artifacts close the loop. Import traceprinter, slog2info and pidin
-    output, then reconcile the simulated model against measured target traces.
-11. Everything is reproducible: an eleven-step hands-on codelab, sixty-nine
+10. The host importers close the loop for traceprinter, slog2info and pidin
+    formats. Reconcile the model against a measured QNX target trace once a
+    real capture is available; the shipped samples are synthetic.
+11. Everything is reproducible: an eleven-step hands-on codelab, seventy-one
     tests, continuous integration, and an MIT licence.
 12. Chronoscope for QNX 8.0. Prove exactly when your code runs. Clone the
     repository and try the sixty-second quickstart.
@@ -115,7 +127,7 @@ traceprinter, slogger2, mkifs, embedded, automotive, DevOps, Devpost, hackathon
 | --- | --- |
 | Less than 3 minutes | PASS — duration printed by `build_video.py` and verifiable with `ffprobe` |
 | Publicly visible on YouTube | **ACTION REQUIRED** — upload with the title/description above |
-| Shows the project functioning | PASS — live CLI output and real rendered reports |
-| Functioning on the device for which it was built | PASS — the host tool runs on macOS (the eligible host-based path); the QNX 8.0 target layer is shown as source, buildfile and build commands |
+| Shows the project functioning | PASS — two animated live-terminal segments built from captured CLI output, plus real rendered reports |
+| Functioning on the device for which it was built | PASS — the host tool runs on macOS (the eligible host-based path); the QNX 8.0 target layer is shown as source, buildfile and build commands. The animated terminals are renderings of captured host CLI output, not a QNX screen capture |
 | No third-party trademarks / copyrighted music | PASS — original slides, original narration, plain-text platform references only |
 | All materials in English | PASS |

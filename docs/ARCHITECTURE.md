@@ -17,6 +17,7 @@ of the model lie.
 | **Self-contained offline HTML** | Reports are opened in reviews, air-gapped networks and build containers. No CDN, fonts, JS libraries or external URLs. |
 | **QNX target code ships even though it can't be compiled here** | The rules require the repository to show the project genuinely builds for QNX 8.0. The `qcc` Makefile, `mkifs` buildfile and QNX-only C APIs are that evidence; `target/README.md` is explicit about what was and wasn't executed. |
 | **Honest scope statements everywhere** | Reports and docs say "engineering evidence, not a certification artifact". A fabricated on-target trace would be a much worse outcome than an acknowledged limitation. |
+| **Autopilot proof is model-scoped** | The `autopilot.proof` claim, the HTML proof section and the docs all state that a "verified fix" was verified by counterfactual re-simulation against Chronoscope's Neutrino scheduler model, not against `procnto`. `examples/traces/` is a `traceprinter`-shaped export of the simulation, so `reconcile` on those files tests round-trip format fidelity, not model accuracy. `reconcile` refuses to report `ALIGNED` when the model and trace share no threads. |
 
 ---
 

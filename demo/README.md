@@ -2,21 +2,6 @@
 
 Generated with `python3 -m chronoscope demo`. All reports are standalone, offline HTML (no CDN).
 
-| Artifact | What it is |
-| --- | --- |
-| `chronoscope-demo.mp4` | The Devpost demo video (1920×1080, under 3 minutes, original narration) |
-| `build_video.py` | Reproducible builder: live CLI captures + headless-Chrome report screenshots + local TTS |
-| `VIDEO.md` | YouTube title, description, tags, transcript and upload instructions |
-| `proof.html` / `proof.json` | Before/after Autopilot proof shown in the video |
-| `*.html` / `*.json` | One offline report per shipped model |
-| `qnx-kernel-trace.txt` | Simulated trace exported in `traceprinter` format |
-| `brake-by-wire.fixed.toml` | The Autopilot's verified patch, as a runnable model |
-
-`qnx-kernel-trace.txt` and the files in `examples/traces/` are simulated
-round-trip samples, clearly labelled — they are **not** a live QNX capture.
-See [`examples/traces/README.md`](../examples/traces/README.md) and
-[`target/README.md`](../target/README.md) for the honest verification status.
-
 | Model | Verdict | Score | Misses | Inversions | Report |
 | --- | --- | ---: | ---: | ---: | --- |
 | adaptive-partition | NON-DETERMINISTIC | 75.0 | 2 | 0 | [adaptive-partition.html](adaptive-partition.html) |

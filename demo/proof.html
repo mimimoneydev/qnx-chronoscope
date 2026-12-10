@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Brake-by-wire · verified fix</title><style>
+<title>Brake-by-wire · modelled fix (re-simulation)</title><style>
 :root{--bg:#0b0f14;--panel:#131920;--panel2:#171f28;--line:#26313d;
 --txt:#e6edf3;--muted:#8b98a5;--accent:#58a6ff;--ok:#3fb950;
 --warn:#d29922;--bad:#f85149;--purple:#bc8cff;}
@@ -69,7 +69,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin-top:30px}
 </style></head><body>
 <header><div class="hd">
 <div><div class="brand">CHRONOSCOPE / QNX 8.0</div>
-<h1>Brake-by-wire · verified fix</h1>
+<h1>Brake-by-wire · modelled fix (re-simulation)</h1>
 <div class="sub">QNX 8.0 brake-by-wire ECU; seeded _NTO_CHF_FIXED_PRIORITY inversion &middot;
 trace source: <code>simulated</code> &middot;
 1 CPU(s) &middot; 20,000 µs horizon</div></div>
@@ -89,11 +89,12 @@ trace source: <code>simulated</code> &middot;
 interrupt service threads and adaptive partitioning.</p>
 <div class="grid"><div class="card"><div class="k">Verdict</div><div class="v ">DETERMINISTIC</div><div class="n">audit score 100.0/100</div></div><div class="card"><div class="k">Deadline misses</div><div class="v good">0</div><div class="n">0.0% of 15 jobs</div></div><div class="card"><div class="k">Worst-case response</div><div class="v ">3,100 µs</div><div class="n">max lateness 0 µs</div></div><div class="card"><div class="k">Max jitter</div><div class="v ">170 µs</div><div class="n">response-time spread</div></div><div class="card"><div class="k">Priority inversions</div><div class="v good">0</div><div class="n">longest 0 µs</div></div><div class="card"><div class="k">QNX message PI boosts</div><div class="v ">1</div><div class="n">10 MsgSend / 10 MsgReply</div></div><div class="card"><div class="k">CPU utilisation</div><div class="v ">55.25%</div><div class="n">1 CPU(s), 20,000 µs horizon</div></div><div class="card"><div class="k">APS bankruptcies</div><div class="v good">0</div><div class="n">3 ISRs, ISR→IST 20 µs</div></div></div></section>
 
-<section id="proof"><h2>Autopilot proof <span class="tag">counterfactual verification</span></h2>
+<section id="proof"><h2>Autopilot proof <span class="tag">modelled-scheduler verification</span></h2>
 <p class="hint">Bounded greedy search over QNX-semantically-valid configuration patches; every candidate re-simulated on the same deterministic Neutrino scheduler and re-audited. &middot;
 18 configurations simulated &middot;
 1 patch(es) kept &middot;
-<b class="good">VERIFIED</b>.</p>
+<b class="good">VERIFIED IN MODEL</b>.</p>
+<p class="hint"><b>Scope:</b> Verification is against the modelled Neutrino 8.0 scheduler only. No QNX target was compiled, booted or traced for this result; target calibration is pending.</p>
 <div class="proof">
   <div class="box"><div class="lbl">Before</div>
     <div class="big bad">NON-DETERMINISTIC</div>

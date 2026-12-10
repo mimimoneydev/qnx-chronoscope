@@ -1,8 +1,9 @@
 """Chronoscope for QNX 8.0 -- prove exactly when your code runs.
 
 A host-based determinism workbench for QNX Neutrino 8.0 systems. Simulate the
-microkernel scheduler, audit deadline behaviour, auto-derive a verified fix,
-and reconcile the model with real ``traceprinter`` kernel traces.
+microkernel scheduler, audit deadline behaviour, auto-derive a fix verified by
+re-simulation on that model, and reconcile the model with ``traceprinter``
+kernel traces. Model verification is not a substitute for target measurement.
 
 Public API::
 

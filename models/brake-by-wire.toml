@@ -12,9 +12,11 @@
 #                           high-priority client waits behind medium-priority
 #                           work and misses its 1.2 ms hard deadline.
 #
-# `chronoscope fix models/brake-by-wire.toml` derives and counterfactually
-# verifies the minimal QNX configuration change (remove the flag / grant the
-# ability / reassign priorities) that makes every deadline again.
+# `chronoscope fix models/brake-by-wire.toml` derives the minimal QNX
+# configuration change (remove the flag / grant the ability / reassign
+# priorities) that makes every deadline again and verifies it by
+# counterfactual re-simulation on the modelled scheduler. Calibrate against
+# a real QNX 8.0 target trace before drawing safety conclusions.
 # Docs: https://www.qnx.com/developers/docs/8.0/
 
 [system]

@@ -270,11 +270,12 @@ def render_html(trace: Trace, model: SystemModel | None,
     if autopilot and autopilot.patches:
         b, a = autopilot.proof["before"], autopilot.proof["after"]
         proof_html = f"""
-<section id="proof"><h2>Autopilot proof <span class="tag">counterfactual verification</span></h2>
+<section id="proof"><h2>Autopilot proof <span class="tag">modelled-scheduler verification</span></h2>
 <p class="hint">{esc(autopilot.proof['method'])} &middot;
 {autopilot.candidates_evaluated} configurations simulated &middot;
 {len(autopilot.patches)} patch(es) kept &middot;
-{'<b class="good">VERIFIED</b>' if autopilot.verified else 'not fully verified'}.</p>
+{'<b class="good">VERIFIED IN MODEL</b>' if autopilot.verified else 'not fully verified'}.</p>
+<p class="hint"><b>Scope:</b> {esc(autopilot.proof.get('scope', 'Verification is against the modelled Neutrino 8.0 scheduler only; target calibration is pending.'))}</p>
 <div class="proof">
   <div class="box"><div class="lbl">Before</div>
     <div class="big bad">{esc(b['verdict'])}</div>
@@ -490,7 +491,9 @@ def render_markdown(trace: Trace, model: SystemModel | None,
         b, a = autopilot.proof["before"], autopilot.proof["after"]
         out += ["", "## Autopilot proof", "",
                 f"{autopilot.candidates_evaluated} QNX configurations were "
-                "simulated; counterfactual comparison:",
+                "simulated; counterfactual comparison on the modelled "
+                "Neutrino 8.0 scheduler (pending calibration against a real "
+                "QNX 8.0 target trace):",
                 "", "| Metric | Before | After |", "| --- | ---: | ---: |"]
         for label, key in (("Verdict", "verdict"), ("Score", "score"),
                            ("Deadline misses", "deadline_misses"),

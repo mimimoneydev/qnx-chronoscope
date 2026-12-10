@@ -21,8 +21,8 @@ levels, message-driven priority inheritance, adaptive partitioning, sporadic
 servers, runmasks. That control is also what makes a system easy to misconfigure,
 and the tooling mostly hands you a trace and wishes you luck. We wanted the
 answer to be something you could attach to a review: this job missed, by this
-much, because of this setting, and here's the one-line change that provably
-fixes it.
+much, because of this setting, and here's the one-line change that fixes it —
+with the evidence to check whether it holds on a real target.
 
 ---
 
@@ -46,6 +46,14 @@ reconciles them against the model, lints `mkifs` buildfiles for boot-time
 determinism hazards, and writes a standalone offline HTML proof you can attach
 to a review. None of that needs a QNX licence to run.
 
+One boundary we're careful about: the "verified fix" is verified by
+re-simulation on our *model* of the Neutrino scheduler, not by measuring
+`procnto` on a target. That makes the patch reproducible and explainable, but
+it isn't a hardware measurement. The sample traces we ship are synthetic
+exports in real QNX tool formats, so reconciliation on them checks the file
+formats, not the scheduler's accuracy. Closing that loop with a genuine target
+capture is the next item on the roadmap.
+
 ---
 
 ## How we built it
@@ -62,13 +70,13 @@ ISR/IST handoff. On the QNX side we wrote a small C probe library, a
 `/dev/chronoscope` resource manager, an instrumented `mkifs` image and a
 brake-by-wire demo.
 
-Everything follows one loop: model → simulate → audit → counterfactually
-verified fix → reconcile against a target trace → publish evidence. 69 tests
-pin each scheduler semantic; CI runs them on Linux, macOS and Windows with
-Python 3.11–3.13 and additionally fails the build if any generated artifact
-drifts from what's committed. The 11-step codelab, the reports and the 2:07
-demo video were all generated from real CLI output — there are no mockups in
-this repo.
+Everything follows one loop: model → simulate → audit → fix verified by
+counterfactual re-simulation → reconcile against a target trace → publish
+evidence. 71 tests pin each scheduler semantic; CI runs them on Linux, macOS
+and Windows with Python 3.11–3.13 and additionally fails the build if any
+generated artifact drifts from what's committed. The 11-step codelab, the
+reports and the 2:14 demo video were all generated from real CLI output —
+there are no mockups in this repo.
 
 ---
 
@@ -103,7 +111,7 @@ one — with the before/after numbers reproduced identically in the CLI,
 `demo/proof.html` and the video.
 
 We're also proud that the tool is boring to install. One clone, no pip
-packages, no network, 69 tests green on three operating systems in public CI.
+packages, no network, 71 tests green on three operating systems in public CI.
 And that the evidence is offline: every HTML report is standalone with zero
 external URLs, so a judge can open it on a plane, with no QNX licence, and
 still see the exact timing failure and the fix.

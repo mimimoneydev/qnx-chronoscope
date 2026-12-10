@@ -302,8 +302,10 @@ def audit(trace: Trace, model: SystemModel | None = None) -> AuditResult:
             + ", ".join(f"{k} ({v})" for k, v in sorted(by_thread.items()))
             + f". Worst-case response time {worst:.0f} us.",
             "trace.jobs[].response_us / status; chronoscope/audit.py:audit()",
-            "Run `chronoscope fix` to derive a counterfactually verified "
-            "priority/inheritance/partition configuration, then re-audit.",
+            "Run `chronoscope fix` to derive a priority/inheritance/partition "
+            "configuration verified by counterfactual re-simulation on the "
+            "modelled scheduler, then re-audit. Calibrate against a real "
+            "QNX 8.0 target trace with `chronoscope reconcile`.",
             "System Architecture > What is Real Time and Why Do I Need It?"))
     if inversions:
         worst_e = inversions[0]

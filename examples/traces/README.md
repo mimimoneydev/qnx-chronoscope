@@ -10,6 +10,13 @@
 > obtained on a QNX 8.0 target with the commands in
 > [`target/README.md`](../../target/README.md). No claim of on-target
 > execution is made — see the verified-vs-requires-hardware table there.
+>
+> Consequently `reconcile simulated-trace.json traceprinter.txt` here is a
+> **round-trip check of the file formats**, not a measurement of how closely
+> the scheduler model matches `procnto`. An `ALIGNED` verdict on these samples
+> proves only that the two files agree. Only a genuine target capture can
+> falsify the model; `reconcile` reports `NO COMPARABLE DATA` when the two
+> sides share no threads.
 
 | File | QNX tool it mirrors | Consumer |
 | --- | --- | --- |

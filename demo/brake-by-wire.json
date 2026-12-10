@@ -31,7 +31,7 @@
       "title": "2 of 15 jobs miss their deadline",
       "detail": "Worst lateness 1300 us; affected threads: pedal_sampler (2). Worst-case response time 2500 us.",
       "evidence": "trace.jobs[].response_us / status; chronoscope/audit.py:audit()",
-      "recommendation": "Run `chronoscope fix` to derive a counterfactually verified priority/inheritance/partition configuration, then re-audit.",
+      "recommendation": "Run `chronoscope fix` to derive a priority/inheritance/partition configuration verified by counterfactual re-simulation on the modelled scheduler, then re-audit. Calibrate against a real QNX 8.0 target trace with `chronoscope reconcile`.",
       "qnx_reference": "System Architecture > What is Real Time and Why Do I Need It?"
     },
     {

@@ -129,7 +129,7 @@ def cmd_fix(args: argparse.Namespace) -> int:
     if args.report:
         assert res.after_trace is not None and res.fixed is not None
         _out(args.report, render_html(res.after_trace, res.fixed_model, res.fixed,
-                                     res, title=f"{model.name} · verified fix"))
+                                     res, title=f"{model.name} · modelled fix (re-simulation)"))
     return 0 if res.verified else (1 if args.strict else 0)
 
 
@@ -191,7 +191,8 @@ def cmd_reconcile(args: argparse.Namespace) -> int:
     rep = reconcile(sim, real)
     print(f"Model vs QNX target: {rep['verdict']}  "
           f"(sim={rep['simulated_jobs']} jobs, target={rep['measured_jobs']} jobs, "
-          f"drift={rep['drift_count']})")
+          f"compared={rep['compared_threads']} threads, "
+          f"drift={rep['drift_count']}, unmatched={rep['unmatched_count']})")
     print(f"  {'thread':<22}{'sim WCET':>12}{'QNX WCET':>12}{'delta':>10}  verdict")
     for row in rep["rows"]:
         print(f"  {row['thread']:<22}{str(row.get('sim_wcet_us')):>12}"
@@ -221,7 +222,7 @@ def cmd_verify(args: argparse.Namespace) -> int:
              f"{'s' if skipped != 1 else ''} skipped" if skipped else ""))
     if skipped:
         print("  (run `python3 -m unittest discover -s tests` to execute all "
-              "69 cases including the CLI verifier test)")
+              "71 cases including the CLI verifier test)")
     return 0 if result.wasSuccessful() else 1
 
 
@@ -259,7 +260,8 @@ def cmd_demo(args: argparse.Namespace) -> int:
     if ap.after_trace is not None and ap.fixed is not None:
         (outdir / "proof.html").write_text(
             render_html(ap.after_trace, ap.fixed_model, ap.fixed, ap,
-                        title="Brake-by-wire · verified fix"), encoding="utf-8")
+                        title="Brake-by-wire · modelled fix (re-simulation)"),
+                    encoding="utf-8")
     (outdir / "qnx-kernel-trace.txt").write_text(
         simulate(model).to_traceprinter_text(), encoding="utf-8")
     (outdir / "proof.json").write_text(

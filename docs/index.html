@@ -100,7 +100,7 @@ border-right:0;border-bottom:1px solid var(--line)}main{padding:0 18px 60px}h1{f
 <header>
   <div class="kicker">QNX EVERYWHERE &middot; SDP 8.0 &middot; HANDS-ON CODELAB</div>
   <h1>Find and fix a priority inversion on QNX 8.0</h1>
-  <div class="sub">A hands-on codelab: model a brake-by-wire ECU, prove its deadlines are unsafe, derive a verified QNX configuration fix, then reconcile against a real QNX 8.0 target trace.</div>
+  <div class="sub">A hands-on codelab: model a brake-by-wire ECU, prove its deadlines are unsafe, derive a QNX configuration fix verified by re-simulation, then reconcile against a real QNX 8.0 target trace.</div>
   <div class="chips">
     <span class="chip">Duration <b>~40 minutes</b></span>
     <span class="chip">Level <b>Intermediate</b></span>
@@ -111,7 +111,7 @@ border-right:0;border-bottom:1px solid var(--line)}main{padding:0 18px 60px}h1{f
 
 <section class="card">
   <h2>What you will learn</h2>
-  <ol><li>Describe a QNX Neutrino 8.0 real-time system declaratively (priorities, scheduling policies, channels, partitions, deadlines).</li><li>Reproduce an unbounded priority inversion caused by <code>_NTO_CHF_FIXED_PRIORITY</code> and read the timing evidence.</li><li>Explain QNX message-driven priority inheritance, <code>PROCMGR_AID_PRIORITY</code> and the <code>procnto -P</code> unprivileged priority ceiling.</li><li>Derive a minimal configuration fix that is <strong>counterfactually verified</strong> by re-simulation, not suggested by guesswork.</li><li>Capture <code>traceprinter</code> / <code>slog2info</code> / <code>pidin</code> output on QNX 8.0 (QEMU or Raspberry Pi 5) and reconcile it with the model.</li><li>Lint a <code>mkifs</code> buildfile for boot-time determinism hazards.</li></ol>
+  <ol><li>Describe a QNX Neutrino 8.0 real-time system declaratively (priorities, scheduling policies, channels, partitions, deadlines).</li><li>Reproduce an unbounded priority inversion caused by <code>_NTO_CHF_FIXED_PRIORITY</code> and read the timing evidence.</li><li>Explain QNX message-driven priority inheritance, <code>PROCMGR_AID_PRIORITY</code> and the <code>procnto -P</code> unprivileged priority ceiling.</li><li>Derive a minimal configuration fix that is <strong>verified by counterfactual re-simulation on the modelled scheduler</strong>, not suggested by guesswork (calibration against a real QNX 8.0 target is a separate step).</li><li>Capture <code>traceprinter</code> / <code>slog2info</code> / <code>pidin</code> output on QNX 8.0 (QEMU or Raspberry Pi 5) and reconcile it with the model.</li><li>Lint a <code>mkifs</code> buildfile for boot-time determinism hazards.</li></ol>
   <div class="msg"><b>Why this matters:</b> on a hard real-time operating
   system, "it usually finishes in 2 ms" is not an engineering statement. This
   codelab produces a machine-checkable answer to <em>when</em> code runs, what
@@ -132,9 +132,9 @@ cd qnx-chronoscope
 python3 -m chronoscope version
 python3 -m chronoscope verify</code></pre></div><div class="codebox out" data-lang="text"><div class="cap"><span>Expected output (abbreviated)</span><button class="copy" type="button">copy</button></div><pre><code>Chronoscope 1.0.0 -- QNX 8.0 determinism workbench
 ...
-Ran 69 tests in ~5s
+Ran 71 tests in ~5s
 OK
-Self-verification: 69 tests, 0 failures, 0 errors</code></pre></div><div class="msg note"><b>Note:</b> <code>verify</code> runs the bundled scheduler-semantics suite. If it fails, stop here and fix the environment before continuing.</div><label class="checkpoint"><input type="checkbox"><span><b>Checkpoint:</b> <code>python3 -m chronoscope verify</code> reports 0 failures and 0 errors.</span></label><div class="refs"><b>QNX references:</b> README.md &gt; Quickstart</div></div>
+Self-verification: 71 tests, 0 failures, 0 errors</code></pre></div><div class="msg note"><b>Note:</b> <code>verify</code> runs the bundled scheduler-semantics suite. If it fails, stop here and fix the environment before continuing.</div><label class="checkpoint"><input type="checkbox"><span><b>Checkpoint:</b> <code>python3 -m chronoscope verify</code> reports 0 failures and 0 errors.</span></label><div class="refs"><b>QNX references:</b> README.md &gt; Quickstart</div></div>
 </section>
 <section class="step" id="step-2-model">
   <div class="hd"><div class="num">2</div><h2>Describe a QNX 8.0 system in TOML</h2>
@@ -264,9 +264,9 @@ python3 -m chronoscope import /tmp/chronoscope.slog --format slog2 --audit
 python3 -m chronoscope import /tmp/pidin.txt --format pidin
 
 python3 -m chronoscope reconcile /tmp/simulated.json /tmp/qnx-kernel-trace.txt</code></pre></div><div class="codebox out" data-lang="text"><div class="cap"><span>Reconciliation output (shape)</span><button class="copy" type="button">copy</button></div><pre><code>MODEL / TARGET RECONCILIATION
-  Verdict : DRIFT DETECTED
-  rows    : 15 jobs
-  ...</code></pre></div><p><code>reconcile</code> compares per-job release, response and deadline outcomes between the simulated trace and the measured QNX trace. <code>ALIGNED</code> means the model predicts the target; <code>DRIFT DETECTED</code> means your WCET assumptions, priority assignments or boot configuration need revisiting. This is the step that turns a nice simulation into a tool you can trust.</p><div class="msg tip"><b>Tip:</b> Priority tags (<code>prio:&lt;n&gt;</code>) and process names survive export/import, so inversion analysis works on imported traces too. On SMP targets, blocked segments are tagged with the CPU the thread last ran on, so a low-priority thread on another CPU is not falsely blamed.</div><label class="checkpoint"><input type="checkbox"><span><b>Checkpoint:</b> You can import the demo's <code>qnx-kernel-trace.txt</code> and get a non-deterministic verdict with the same missed deadlines.</span></label><div class="refs"><b>QNX references:</b> chronoscope/importers.py &gt; parse_traceprinter(), reconcile()</div></div>
+  Verdict : MODEL NEEDS CALIBRATION
+  rows    : 3 threads compared; 1 DRIFT
+  ...</code></pre></div><p><code>reconcile</code> compares per-thread WCET and jitter between the simulated trace and the measured QNX trace. <code>ALIGNED</code> means <strong>these two files agree</strong> — it only becomes evidence that the model predicts the target when the measured trace is a genuine target capture, not a re-export of the simulation. <code>MODEL NEEDS CALIBRATION</code> means your WCET assumptions, priority assignments or boot configuration need revisiting; <code>NO COMPARABLE DATA</code> means the model and trace share no threads. This is the step that turns a nice simulation into a tool you can trust.</p><div class="msg tip"><b>Tip:</b> Priority tags (<code>prio:&lt;n&gt;</code>) and process names survive export/import, so inversion analysis works on imported traces too. On SMP targets, blocked segments are tagged with the CPU the thread last ran on, so a low-priority thread on another CPU is not falsely blamed.</div><label class="checkpoint"><input type="checkbox"><span><b>Checkpoint:</b> You can import the demo's <code>qnx-kernel-trace.txt</code> and get a non-deterministic verdict with the same missed deadlines.</span></label><div class="refs"><b>QNX references:</b> chronoscope/importers.py &gt; parse_traceprinter(), reconcile()</div></div>
 </section>
 <section class="step" id="step-9-buildfile">
   <div class="hd"><div class="num">9</div><h2>Lint the boot image for determinism hazards</h2>

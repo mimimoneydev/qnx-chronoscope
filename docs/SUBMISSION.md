@@ -34,7 +34,7 @@ is no pre-existing repository, fork or upstream project.
 |---|---|---|---|
 | 1 | "Create a working software project that runs on or targets QNX 8.0" | Host tool (`chronoscope/`) + QNX 8.0 target probe (`target/`) | PASS |
 | 2 | Eligible as "a host-based tool running on Windows, macOS, or Linux that builds, tests, analyzes, or otherwise supports software targeting QNX 8.0" | `README.md` positioning; importers, buildfile linter, `qcc` build scripts | PASS |
-| 3 | "capable of being successfully installed and running consistently" | `python3 -m chronoscope verify` (69 tests) + six runnable models + `demo/` artifacts | PASS |
+| 3 | "capable of being successfully installed and running consistently" | `python3 -m chronoscope verify` (71 tests) + six runnable models + `demo/` artifacts | PASS |
 | 4 | "function as depicted in the video" | `demo/` HTML reports are the same files shown in the video | PASS |
 | 5 | "Provide a URL to your public code repository" | `https://github.com/mimimoneydev/qnx-chronoscope` | PASS — verified PUBLIC 8 Nov 2026 |
 | 6 | "repository must contain all necessary source code, assets, and instructions" | `README.md`, `docs/`, `codelab/`, `target/README.md`, `demo/`, `examples/traces/`, `.github/workflows/ci.yml` | PASS |
@@ -144,6 +144,13 @@ tests, CI, Pages — is already committed, public and verified.
 > timing argument that can be built on a laptop, checked in CI and validated
 > against a real target — before hardware is available.
 >
+> **Scope of the "verified fix".** Candidate configurations are verified by
+> counterfactual re-simulation on Chronoscope's *model* of the Neutrino 8.0
+> scheduler, which makes the patch deterministic and explainable. This is not
+> a measurement of `procnto` on a QNX target. Calibrating the model against a
+> genuine `traceprinter` capture with `chronoscope reconcile` is a required
+> follow-up before any safety conclusion is drawn.
+>
 > Repository: https://github.com/mimimoneydev/qnx-chronoscope
 > Codelab: https://mimimoneydev.github.io/qnx-chronoscope/
 > License: MIT
@@ -203,11 +210,19 @@ tests, CI, Pages — is already committed, public and verified.
 > **Toolchain:** `qcc` (`gcc_ntox86_64`, `gcc_ntoaarch64le`), `mkifs`,
 > `tracelogger`, `traceprinter`, `slogger2`/`slog2info`, `pidin`.
 >
-> Host verification (executed here): all 69 tests, all six models, trace
+> Host verification (executed here): all 71 tests, all six models, trace
 > round-trip, HTML reports and buildfile lint. The target C sources require the
 > QNX SDP 8.0 toolchain to compile and a QNX 8.0 target to capture live traces;
 > `target/README.md` states this honestly rather than claiming on-target
 > execution without artifacts.
+>
+> **Scope note on reconciliation.** The sample artifacts in
+> `examples/traces/` are synthetic: they are `traceprinter`-shaped exports of
+> the Chronoscope simulation, produced so the importers and `reconcile` can be
+> tried offline. An `ALIGNED` result between those two files is a round-trip
+> check, not evidence that the scheduler model matches QNX 8.0. A real target
+> capture is required for that. `reconcile` now reports `NO COMPARABLE DATA`
+> instead of `ALIGNED` when no thread overlaps between model and trace.
 
 ---
 
@@ -259,12 +274,12 @@ Full detail: README.md, target/README.md, codelab/README.md.
 
 | Criterion | What the judges will find |
 |---|---|
-| **Technological Implementation** | 12 Python modules (4,501 lines) + 915 lines of QNX-target C, a real 256-level scheduler with native IPC/PI/APS/SMP, three QNX artifact importers, a 12-check `mkifs` linter, 69 automated tests, and a `qcc`/`mkifs` cross-build. QNX APIs are used, not merely named. |
+| **Technological Implementation** | 12 Python modules (4,501 lines) + 915 lines of QNX-target C, a real 256-level scheduler with native IPC/PI/APS/SMP, three QNX artifact importers, a 12-check `mkifs` linter, 71 automated tests, and a `qcc`/`mkifs` cross-build. QNX APIs are used, not merely named. |
 | **Design** | One coherent product: a consistent CLI, a shared `Trace` abstraction, an explainable offline HTML report with interactive timeline, a generator-driven codelab with progress tracking, and documentation that distinguishes verified from hardware-dependent claims. |
 | **Potential Impact** | A specific, credible problem in QNX's core markets (automotive, medical, industrial, robotics): timing regressions are found late, on hardware. Chronoscope moves determinism analysis into CI, before hardware exists, and produces structured evidence for safety cases (explicitly not claiming certification). |
 | **Innovation & AI Creativity** | Non-obvious: treat the QNX configuration as a search space and **prove** a fix by counterfactual re-simulation rather than recommending one; deliberately explainable robust-statistics anomaly detection instead of an LLM bolted onto a scheduling problem; round-trip `traceprinter` compatibility so simulated and measured traces are interchangeable. |
 
-Stage One (pass/fail baseline viability): the project runs (`verify` → 69/69),
+Stage One (pass/fail baseline viability): the project runs (`verify` → 71/71),
 fits "Developer Tooling & Host Tools", and applies QNX 8.0 APIs/SDKs throughout.
 
 ---
@@ -292,9 +307,11 @@ fits "Developer Tooling & Host Tools", and applies QNX 8.0 APIs/SDKs throughout.
   while **Best Codelab / Tutorial** is the stronger standalone teaching
   artifact. Both are ready.
 * **Tie-break rule:** ties are broken by the score in the *first* listed
-  criterion — **Technological Implementation**. That is where this project is
-  strongest (12 Python modules, 915 lines of QNX C, 69 tests, real QNX
-  artifact parsers and a `qcc`/`mkifs` cross-build).
+  criterion — **Technological Implementation**. This is our weakest criterion:
+  the host implementation is deep (12 Python modules, 915 lines of QNX-target
+  C, 71 tests, real QNX artifact parsers, a `qcc`/`mkifs` cross-build), but the
+  target C has not been compiled with SDP 8.0 and no on-target trace was
+  captured. §8 states this gap explicitly.
 * **Stage One** is pass/fail ("reasonably fits the theme and reasonably applies
   the required APIs/SDKs"); **Stage Two** weights all four criteria equally.
 
@@ -312,10 +329,11 @@ fits "Developer Tooling & Host Tools", and applies QNX 8.0 APIs/SDKs throughout.
 - [ ] Upload `demo/chronoscope-demo.mp4` to YouTube, set visibility **Public**,
       add the title/description from `demo/VIDEO.md`, paste the URL into the
       Devpost video field. **← only remaining blocker before submission**
-- [x] Video verified under 3 minutes: `00:02:07.78`, H.264 1920×1080 30 fps +
-      AAC, original narration, no third-party assets (see §9).
+- [x] Video verified under 3 minutes: `00:02:14.63`, H.264 1920×1080 30 fps +
+      AAC, original narration, no third-party assets; slides 4 and 7 are
+      animated live-terminal segments built from captured CLI output (see §11).
 - [x] Re-ran `python3 -m chronoscope verify` and `python3 -m chronoscope demo`
-      after publishing; 69/69 tests pass, zero regeneration drift (see §10).
+      after publishing; 71/71 tests pass, zero regeneration drift (see §11).
 - [ ] Paste description, evidence, build/run blocks into Devpost (§2, §3, §4).
 - [ ] Select category **Developer Tooling & Host Tools**.
 - [ ] Fill the codelab URL field with the live Pages URL.
@@ -330,15 +348,21 @@ fits "Developer Tooling & Host Tools", and applies QNX 8.0 APIs/SDKs throughout.
    not available in this environment, so the target C code is uncompiled and no
    real `traceprinter` dump is included. The host tool, its importers (tested
    with `traceprinter`-compatible sample artifacts), the buildfile lint and all
-   69 tests were executed. `target/README.md` contains an explicit
+   71 tests were executed. `target/README.md` contains an explicit
    verified-vs-requires-hardware table. Judges with SDP 8.0 can build in four
    commands.
 2. **Simulator, not an emulator.** Absolute WCET must be measured on a target;
-   the report says so.
-3. **Video hosting requires the entrant's YouTube account** — automation would
+   the report says so. The autopilot's "verified fix" is verified against the
+   modelled Neutrino scheduler by re-simulation, not against `procnto`.
+3. **The shipped reconciliation demo is circular.** `examples/traces/` is
+   generated by round-tripping the simulation into QNX tool formats, so
+   `reconcile` on those files proves format fidelity, not model accuracy. This
+   is stated in §3 and in `examples/traces/README.md`. Closing it requires a
+   genuine `traceprinter` capture from a QNX 8.0 target (QEMU is sufficient).
+4. **Video hosting requires the entrant's YouTube account** — automation would
    require OAuth credentials that are not available here. The MP4 is complete
    and ready to upload.
-4. Devpost judging is discretionary. This document verifies *compliance with
+5. Devpost judging is discretionary. This document verifies *compliance with
    the requirements and alignment with the criteria*; it cannot guarantee a
    prize.
 
@@ -478,3 +502,66 @@ failures; all six jobs still complete successfully.
 row 13 (public YouTube link) and the Devpost form submission are the only
 remaining human-account actions. The repository, licence, codelab, CI, tests,
 reports and demo video are all complete, public and verified.
+
+---
+
+## 11. Post-audit hardening — executed on macOS, Python 3.13, 10 Dec 2026
+
+§9 and §10 above are the **historical** verification logs of 8 Nov 2026 and
+are preserved verbatim (including their 69-test and 2:07.78 figures). This
+section records the state of the current artifacts after a full code review.
+
+Three changes, all limited to honesty and robustness — no scheduler semantics
+were altered:
+
+1. **`reconcile` verdict corrected.** It previously counted only `DRIFT` rows,
+   so a comparison with zero overlapping threads was reported `ALIGNED`. It now
+   returns `NO COMPARABLE DATA` (no shared threads) or `MODEL NEEDS
+   CALIBRATION` (drift and/or unmatched threads), and reports
+   `compared_threads`, `unmatched_count` and `disagreements`. Two new tests
+   pin both cases (`71 tests`, up from 69).
+2. **Verification scope stated everywhere.** The autopilot proof claim, the
+   HTML proof section, README, codelab, ARCHITECTURE, DEVPOST_STORY, VIDEO and
+   §2/§3/§8 here now say the "verified fix" was verified by counterfactual
+   re-simulation on the **modelled** Neutrino 8.0 scheduler, and that the
+   shipped `examples/traces/` samples are synthetic. §8 now lists the
+   round-trip circularity as a known risk instead of leaving it implicit.
+3. **Video shows the tool running.** Slides 4 and 7 are now animated
+   live-terminal segments (10 frames each) built from `capture_all()` stdout:
+   real CLI output streams into a terminal line by line with a cursor. They
+   are renderings of captured host-side CLI output, not a QNX screen
+   recording; `demo/VIDEO.md` says so explicitly. The "Grand Prize" pill was
+   removed from the closing slide.
+
+```
+$ python3 -m unittest discover -s tests
+Ran 71 tests in 2.262s — OK
+
+$ python3 -m chronoscope verify
+Self-verification: 71 tests, 0 failures, 0 errors, 1 re-entrancy guard skipped
+
+$ python3 examples/traces/generate.py && python3 codelab/build.py
+$ sha256 of all 6 generated artifacts before/after regeneration
+stable: True                   # zero regeneration drift
+
+$ python3 -m chronoscope reconcile examples/traces/simulated-trace.json \
+      examples/traces/traceprinter.txt
+Model vs QNX target: ALIGNED  (sim=15 jobs, target=15 jobs, compared=3 threads, drift=0, unmatched=0)
+
+$ python3 -m chronoscope reconcile demo/brake-by-wire.json \
+      examples/traces/traceprinter.txt
+Model vs QNX target: NO COMPARABLE DATA  (sim=0 jobs, target=15 jobs, compared=0 threads, drift=0, unmatched=3)
+
+$ python3 demo/build_video.py
+  slide 04: 10 live-terminal frames from 15 lines of captured CLI output
+  slide 07: 10 live-terminal frames from 16 lines of captured CLI output
+  total duration: 134.6s
+
+$ ffmpeg -i demo/chronoscope-demo.mp4
+Duration: 00:02:14.63 (< 3 min), h264 1920x1080 30 fps, aac 44100 Hz mono
+```
+
+**Unchanged:** the flagship result (18 configurations, 1 patch,
+57.0/100 → 100.0/100, 2 → 0 deadline misses, 12 → 0 inversions), public
+repo, MIT licence, live codelab and green CI. The two human-account steps —
+public YouTube upload and the Devpost form — remain the only blockers.

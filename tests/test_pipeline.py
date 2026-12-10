@@ -21,7 +21,7 @@ from chronoscope.importers import (
 from chronoscope.kernel import simulate
 from chronoscope.model import load_model
 from chronoscope.report import render_html, render_markdown, report_json
-from chronoscope.trace import Trace, TraceEvent
+from chronoscope.trace import JobRecord, Trace, TraceEvent
 
 MODELS = ROOT / "models"
 FLAGSHIP = MODELS / "brake-by-wire.toml"
@@ -213,7 +213,30 @@ class TestImporters(unittest.TestCase):
         rep = reconcile(sim, sim)
         self.assertEqual(rep["verdict"], "ALIGNED")
         self.assertEqual(rep["drift_count"], 0)
+        self.assertEqual(rep["unmatched_count"], 0)
         self.assertTrue(rep["rows"])
+
+    def test_reconcile_rejects_unmodelled_target_threads(self):
+        """Zero overlapping threads must never be reported as ALIGNED."""
+        measured = simulate(load_model(MODELS / "brake-by-wire.toml"))
+        rep = reconcile(Trace(), measured)
+        self.assertEqual(rep["verdict"], "NO COMPARABLE DATA")
+        self.assertEqual(rep["compared_threads"], 0)
+        self.assertEqual(rep["unmatched_count"], len(rep["rows"]))
+        self.assertTrue(all(r["verdict"] == "UNMODELLED" for r in rep["rows"]))
+
+    def test_reconcile_flags_partial_thread_overlap(self):
+        """Aligned threads plus an unmodelled target thread is still a gap."""
+        sim = simulate(load_model(MODELS / "hello-qnx.toml"))
+        measured = simulate(load_model(MODELS / "hello-qnx.toml"))
+        measured.jobs.append(JobRecord(thread="unmodelled_thread", job="extra",
+                                       release_us=0.0, deadline_us=10000.0,
+                                       complete_us=500.0))
+        rep = reconcile(sim, measured)
+        self.assertEqual(rep["verdict"], "MODEL NEEDS CALIBRATION")
+        self.assertGreater(rep["compared_threads"], 0)
+        self.assertEqual(rep["unmatched_count"], 1)
+        self.assertEqual(rep["disagreements"], 1)
 
     def test_trace_event_defensive_coercion(self):
         tr = Trace()

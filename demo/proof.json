@@ -46,7 +46,7 @@
         "title": "2 of 15 jobs miss their deadline",
         "detail": "Worst lateness 1300 us; affected threads: pedal_sampler (2). Worst-case response time 2500 us.",
         "evidence": "trace.jobs[].response_us / status; chronoscope/audit.py:audit()",
-        "recommendation": "Run `chronoscope fix` to derive a counterfactually verified priority/inheritance/partition configuration, then re-audit.",
+        "recommendation": "Run `chronoscope fix` to derive a priority/inheritance/partition configuration verified by counterfactual re-simulation on the modelled scheduler, then re-audit. Calibrate against a real QNX 8.0 target trace with `chronoscope reconcile`.",
         "qnx_reference": "System Architecture > What is Real Time and Why Do I Need It?"
       },
       {
@@ -559,6 +559,7 @@
   },
   "proof": {
     "method": "Bounded greedy search over QNX-semantically-valid configuration patches; every candidate re-simulated on the same deterministic Neutrino scheduler and re-audited.",
+    "scope": "Verification is against the modelled Neutrino 8.0 scheduler only. No QNX target was compiled, booted or traced for this result; target calibration is pending.",
     "deterministic": true,
     "candidates_evaluated": 18,
     "patches_applied": 1,
@@ -580,7 +581,7 @@
       "max_inversion_us": 0.0,
       "worst_case_response_us": 3100.0
     },
-    "claim": "Counterfactually verified: the patched model completes every job within its deadline on the same workload."
+    "claim": "Verified against the modelled Neutrino 8.0 scheduler: the patched model completes every job within its deadline on the same workload. This is a counterfactual re-simulation, not an on-target measurement; calibration against a real QNX 8.0 trace with `chronoscope reconcile` is still required."
   },
-  "runtime_s": 0.021
+  "runtime_s": 0.022
 }

@@ -342,6 +342,11 @@ def reconcile(simulated: Trace, measured: Trace) -> dict[str, Any]:
     Returns a machine-readable drift report: per-thread WCET/jitter deltas and
     a verdict. This is the step that makes the model *falsifiable* against the
     target, rather than a pretty animation.
+
+    Scope note: comparing a simulated trace with a ``traceprinter`` export of
+    that *same* simulation is a round-trip test, not a measurement of procnto.
+    An ALIGNED verdict here means "the two files agree", not "the model matches
+    QNX 8.0". Only a capture from a real target can establish the latter.
     """
     def stats(tr: Trace) -> dict[str, dict[str, float]]:
         out: dict[str, dict[str, float]] = {}
@@ -385,15 +390,34 @@ def reconcile(simulated: Trace, measured: Trace) -> dict[str, Any]:
                          "qnx_wcet_us": r["wcet_us"] if r else None,
                          "verdict": "MISSING_ON_TARGET" if s else "UNMODELLED"})
     drift = sum(1 for x in rows if x["verdict"] == "DRIFT")
+    # A row that exists on only one side is a real gap in the model/target
+    # contract, not a pass. Count every non-ALIGNED row so a comparison with
+    # zero overlapping threads can never be reported as ALIGNED.
+    unmatched = sum(1 for x in rows
+                    if x["verdict"] in ("MISSING_ON_TARGET", "UNMODELLED"))
+    compared = sum(1 for x in rows if x["verdict"] in ("ALIGNED", "DRIFT"))
+    disagreements = drift + unmatched
+    if compared == 0:
+        verdict = "NO COMPARABLE DATA"
+    elif disagreements:
+        verdict = "MODEL NEEDS CALIBRATION"
+    else:
+        verdict = "ALIGNED"
     return {
         "simulated_jobs": len([j for j in simulated.jobs if j.response_us is not None]),
         "measured_jobs": len([j for j in measured.jobs if j.response_us is not None]),
         "rows": rows,
         "drift_count": drift,
-        "verdict": "ALIGNED" if drift == 0 else "MODEL NEEDS CALIBRATION",
-        "note": ("Import a real traceprinter dump to falsify the model. "
-                 "A DRIFT verdict means WCET assumptions in the TOML model "
-                 "must be re-measured on the QNX 8.0 target."),
+        "unmatched_count": unmatched,
+        "compared_threads": compared,
+        "disagreements": disagreements,
+        "verdict": verdict,
+        "note": ("ALIGNED only means these two trace files agree; it is not "
+                 "evidence that the model matches procnto. Import a genuine "
+                 "target capture to falsify the model. DRIFT means WCET "
+                 "assumptions in the TOML model must be re-measured on the "
+                 "QNX 8.0 target; MISSING_ON_TARGET / UNMODELLED mean the "
+                 "model and target thread sets do not match."),
     }
 
 

@@ -9,9 +9,17 @@ candidate against the same deterministic QNX scheduler, and keeps the change
 that measurably improves the determinism objective.
 
 The winning patch set is returned together with before/after traces and KPIs,
-so the claim "this fixes the deadline misses" is machine-checkable rather than
-a suggestion from a chatbot. Search is deterministic and bounded, which makes
-the result reproducible in a safety review.
+so the claim "this fixes the deadline misses *in the model*" is
+machine-checkable rather than a suggestion from a chatbot. Search is
+deterministic and bounded, which makes the result reproducible in a safety
+review.
+
+**Scope of verification.** Every candidate is checked against Chronoscope's
+model of the Neutrino 8.0 scheduler, not against ``procnto`` on a QNX target.
+That makes the patch reproducible and explainable, but it is not a measurement
+of real hardware. Calibrating the model against a genuine ``traceprinter``
+capture with ``chronoscope reconcile`` is a required follow-up before any
+safety conclusion is drawn.
 """
 
 from __future__ import annotations
@@ -315,6 +323,9 @@ def autopilot(model: SystemModel, max_rounds: int = 3,
         "method": ("Bounded greedy search over QNX-semantically-valid "
                    "configuration patches; every candidate re-simulated on the "
                    "same deterministic Neutrino scheduler and re-audited."),
+        "scope": ("Verification is against the modelled Neutrino 8.0 "
+                  "scheduler only. No QNX target was compiled, booted or "
+                  "traced for this result; target calibration is pending."),
         "deterministic": True,
         "candidates_evaluated": res.candidates_evaluated,
         "patches_applied": len(res.patches),
@@ -334,11 +345,15 @@ def autopilot(model: SystemModel, max_rounds: int = 3,
             "max_inversion_us": a.kpis["max_priority_inversion_us"],
             "worst_case_response_us": a.kpis["worst_case_response_us"],
         },
-        "claim": (("Baseline is deterministic on this workload; no "
-                   "configuration change was required or applied.")
+        "claim": (("Baseline is deterministic in the model on this workload; "
+                   "no configuration change was required or applied.")
                   if not res.patches else
-                  "Counterfactually verified: the patched model completes "
-                  "every job within its deadline on the same workload."),
+                  "Verified against the modelled Neutrino 8.0 scheduler: the "
+                  "patched model completes every job within its deadline on "
+                  "the same workload. This is a counterfactual re-simulation, "
+                  "not an on-target measurement; calibration against a real "
+                  "QNX 8.0 trace with `chronoscope reconcile` is still "
+                  "required."),
     }
     res.runtime_s = round(time.monotonic() - started, 3)
     return res

@@ -105,3 +105,9 @@ python3 -m chronoscope reconcile demo/brake-by-wire.json \
 
 This distinction is stated deliberately: the submission does not claim
 on-target execution unless the captured artifacts are actually included.
+
+For the same reason, the host-side "verified fix" is verified by counterfactual
+re-simulation on the modelled Neutrino 8.0 scheduler, not by measurement on a
+QNX target, and the shipped `examples/traces/` samples are synthetic. A real
+`traceprinter` capture from these commands, fed to `chronoscope reconcile`,
+is what would turn model verification into empirical calibration.

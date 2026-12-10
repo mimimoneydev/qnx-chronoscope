@@ -59,7 +59,7 @@ python3 -m chronoscope fix models/brake-by-wire.toml --out /tmp/fixed.toml \
 # 3. Generate every demo artifact (HTML reports, JSON, QNX kernel trace)
 python3 -m chronoscope demo --out-dir demo
 
-# 4. Self-verification: 69 tests covering QNX scheduler semantics
+# 4. Self-verification: 71 tests covering QNX scheduler semantics
 python3 -m chronoscope verify
 ```
 
@@ -109,7 +109,7 @@ improves the determinism objective. A healthy model gets zero patches.
 |---|---|---|
 | **QNX 8.0 scheduler simulator** | 256 priority levels, FIFO / RR / OTHER / SPORADIC, native synchronous message passing, message-driven priority inheritance, `_NTO_CHF_FIXED_PRIORITY`, `PROCMGR_AID_PRIORITY`, mutex PI/protect, ISR→IST, adaptive partitioning (budgets, borrowing, bankruptcy, critical threads), SMP dispatch with runmasks | `simulate` |
 | **Determinism audit** | Deadline misses, WCET, max lateness, response-time jitter, priority-inversion episodes with the exact blocking thread, CPU utilisation, APS bankruptcies, sporadic budget drops, ISR→IST latency, QNX IPC counts — each finding carries evidence, a recommendation and a QNX 8.0 doc reference | `audit` |
-| **Determinism Autopilot** | Bounded greedy search over valid QNX configuration patches, each counterfactually verified; returns before/after traces, KPIs and a minimal patch set | `fix` |
+| **Determinism Autopilot** | Bounded greedy search over valid QNX configuration patches, each verified by re-simulation on the modelled scheduler; returns before/after traces, KPIs and a minimal patch set | `fix` |
 | **Real QNX trace import** | Parses `traceprinter`, `slog2info` and `pidin` output into the same trace format; `reconcile` quantifies model-vs-target drift | `import`, `reconcile` |
 | **Explainable anomaly detection** | Median/MAD robust z-score, CUSUM changepoints, EWMA control chart. Deterministic and auditable — no LLM bolted onto a scheduling problem | built into `audit` |
 | **`mkifs` buildfile linting** | 12 checks: instrumented kernel, 64-bit virtual, startup script, `slogger2`, `libc.so`, `PATH`, `tracelogger`, probe, `procnto -P` ceiling, abilities/secpol, model-vs-boot priority consistency | `inspect` |
@@ -161,7 +161,17 @@ Run `python3 -m chronoscope inspect target/images/chronoscope.build --model
 models/brake-by-wire.toml` to see the shipped image score **100.0/100** against
 those checks.
 
-**Honesty about verification:** the host tool, all six models, the 69-test
+**Scope of the "verified fix":** `fix` verifies candidate patches by
+counterfactual re-simulation on Chronoscope's *model* of the Neutrino 8.0
+scheduler. That makes the result deterministic and explainable, but it is not
+measurement of `procnto` on a QNX target. Likewise, `examples/traces/` contains
+synthetic `traceprinter`-shaped exports of a simulation, so `reconcile` on those
+files checks format fidelity rather than model accuracy. Calibrating against a
+genuine target capture with `chronoscope reconcile` is the required next step
+before any safety conclusion. `reconcile` reports `NO COMPARABLE DATA` (not
+`ALIGNED`) when no thread overlaps between model and trace.
+
+**Honesty about verification:** the host tool, all six models, the 71-test
 suite, the trace round-trip, the report rendering and the buildfile lint were
 executed and verified on macOS with Python 3.13. The QNX target-side C sources
 are written for SDP 8.0 and are accompanied by exact build/run commands, but
@@ -179,7 +189,7 @@ status table. No claim of on-target execution is made without those artifacts.
 ```sh
 python3 --version                 # 3.11+ (developed & tested on 3.13)
 python3 -m chronoscope version
-python3 -m chronoscope verify     # 69 tests, ~5 s
+python3 -m chronoscope verify     # 71 tests, ~5 s
 ```
 
 There is nothing to install and nothing to build. All dependencies are in the
@@ -316,10 +326,10 @@ copy-pasteable commands, expected output, checkpoints and a knowledge check.
 
 ```sh
 python3 -m chronoscope verify
-# Ran 69 tests ... OK (skipped=1)
-# Self-verification: 69 tests, 0 failures, 0 errors, 1 re-entrancy guard skipped
+# Ran 71 tests ... OK (skipped=1)
+# Self-verification: 71 tests, 0 failures, 0 errors, 1 re-entrancy guard skipped
 
-python3 -m unittest discover -s tests   # all 69 cases, no skips
+python3 -m unittest discover -s tests   # all 71 cases, no skips
 ```
 
 `verify` runs the suite from the CLI; the one skip is a deliberate recursion
