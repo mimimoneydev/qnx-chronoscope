@@ -1,0 +1,171 @@
+name: QNX 8.0 target build (real qcc / mkifs)
+
+# This workflow exists so the QNX-only part of Chronoscope can be built from an
+# Apple Silicon Mac: GitHub-hosted `ubuntu-22.04` runners are x86_64 Linux,
+# which QNX SDP 8.0 supports. Nothing is installed on the submitting machine.
+#
+# It is MANUAL ONLY (workflow_dispatch) so a push without myQNX secrets never
+# fails CI. The unattended QSC command line used below follows the public
+# pattern in c-ares/.github/workflows/qnx.yml and qnx-ports/build-files.
+#
+# Required repository secrets (Settings → Secrets → Actions → New repository
+# secret), all from the free QNX Everywhere licence at https://www.qnx.com/getqnx:
+#   QNX_USER          myQNX login email
+#   QNX_PASSWORD      myQNX password
+#   QNX_LICENSE_KEY   licence key from myQNX License Manager (Accept + Deploy)
+
+on:
+  workflow_dispatch:
+    inputs:
+      boot_qemu:
+        description: "Experimental: try a headless QEMU boot under TCG (slow)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  qnx-target:
+    name: qcc -Vgcc_ntox86_64 + mkifs on x86_64 Ubuntu
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+
+    env:
+      QNX_SDP_DIR: ${{ github.workspace }}/qnx800
+      # Override with an Actions variable if QNX moves the installer URL.
+      QNX_INSTALLER_URL: ${{ vars.QNX_INSTALLER_URL || 'https://www.qnx.com/download/download/79441/qnx-setup-2.0.4-202501021438-linux.run' }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install host packages
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            curl ca-certificates file qemu-system-x86 qemu-utils
+
+      - name: Install QNX SDP 8.0 from myQNX (headless)
+        env:
+          QNX_LICENSE_KEY: ${{ secrets.QNX_LICENSE_KEY }}
+          QNX_USER: ${{ secrets.QNX_USER }}
+          QNX_PASSWORD: ${{ secrets.QNX_PASSWORD }}
+        run: |
+          set -euo pipefail
+          for name in QNX_USER QNX_PASSWORD QNX_LICENSE_KEY; do
+            if [ -z "${!name:-}" ]; then
+              echo "ERROR: repository secret $name is missing." >&2
+              echo "Add QNX_USER, QNX_PASSWORD and QNX_LICENSE_KEY under" >&2
+              echo "Settings → Secrets and variables → Actions." >&2
+              exit 2
+            fi
+          done
+
+          # QNX's licensing/download endpoints intermittently time out; retry.
+          retry() {
+            local n=1
+            while true; do
+              "$@" && return 0
+              [ "$n" -ge 4 ] && return 1
+              echo "  attempt $n failed; retrying: $*" >&2
+              n=$((n + 1))
+              sleep 15
+            done
+          }
+          CURL_OPTS=(--connect-timeout 60 --retry 5 --retry-delay 10 --retry-connrefused)
+          mkdir -p "$GITHUB_WORKSPACE/.qnx" "$RUNNER_TEMP"
+
+          echo "== myQNX login =="
+          retry curl "${CURL_OPTS[@]}" \
+            --cookie-jar "$GITHUB_WORKSPACE/.qnx/myqnxcookies.auth" \
+            --form "userlogin=$QNX_USER" --form "password=$QNX_PASSWORD" \
+            -X POST https://www.qnx.com/account/login.html \
+            -o "$RUNNER_TEMP/myqnx-login.html"
+
+          echo "== Download QNX Software Center =="
+          retry curl "${CURL_OPTS[@]}" -L \
+            --cookie "$GITHUB_WORKSPACE/.qnx/myqnxcookies.auth" \
+            "$QNX_INSTALLER_URL" \
+            -o "$RUNNER_TEMP/qnx-setup-lin.run"
+          chmod +x "$RUNNER_TEMP/qnx-setup-lin.run"
+          "$RUNNER_TEMP/qnx-setup-lin.run" force-override disable-auto-start \
+            agree-to-license-terms "$GITHUB_WORKSPACE/qnxinstall"
+
+          QSC="$GITHUB_WORKSPACE/qnxinstall/qnxsoftwarecenter/qnxsoftwarecenter_clt"
+          test -x "$QSC" || { echo "ERROR: qnxsoftwarecenter_clt not found" >&2; exit 2; }
+
+          echo "== Install licence =="
+          retry "$QSC" -syncLicenseKeys \
+            -myqnx.user="$QNX_USER" -myqnx.password="$QNX_PASSWORD" \
+            -addLicenseKey "$QNX_LICENSE_KEY"
+
+          echo "== Install SDP 8.0 baseline (this is the slow step) =="
+          retry "$QSC" -mirror -cleanInstall -destination "$QNX_SDP_DIR" \
+            -installBaseline com.qnx.qnx800 \
+            -myqnx.user="$QNX_USER" -myqnx.password="$QNX_PASSWORD"
+
+          test -f "$QNX_SDP_DIR/qnxsdp-env.sh" || {
+            echo "ERROR: qnxsdp-env.sh missing after install" >&2; exit 2; }
+
+      - name: Compile the QNX 8.0 target with qcc and mkifs
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          # shellcheck disable=SC1091
+          source "$QNX_SDP_DIR/qnxsdp-env.sh"
+          {
+            echo "QNX SDP 8.0 host build — $(date -u '+%Y-%m-%d %H:%M:%S UTC')"
+            echo "runner: $(uname -a)"
+            echo "qcc:    $(command -v qcc)"
+            echo "mkifs:  $(command -v mkifs)"
+            echo "qcc version: $(qcc -Vgcc_ntox86_64 -dumpversion 2>&1)"
+          } | tee evidence/10-qcc-build.txt
+          (cd target && ./scripts/build-target.sh x86_64) 2>&1 \
+            | tee -a evidence/10-qcc-build.txt
+          file target/libchronoscope.a \
+               target/demo/chronoscope_demo \
+               target/resmgr/chronoscope_resmgr \
+               target/images/chronoscope-x86_64.ifs \
+            | tee evidence/11-qnx-binaries.txt
+
+      - name: Host-side checks against the real build
+        run: |
+          set -euo pipefail
+          python3 -m chronoscope verify > evidence/01-host-verify.txt 2>&1
+          python3 -m chronoscope inspect target/images/chronoscope.build \
+            --model models/brake-by-wire.toml --json evidence/12-inspect-real-buildfile.json \
+            > evidence/12-inspect-real-buildfile.txt 2>&1
+          tail -5 evidence/01-host-verify.txt
+
+      - name: Experimental headless QEMU boot (TCG, no KVM)
+        if: ${{ inputs.boot_qemu }}
+        run: |
+          set -uo pipefail
+          # GitHub-hosted Linux runners do not expose nested virtualisation;
+          # QEMU falls back to TCG, which is slow. A serial-console log is the
+          # honest output here; it is NOT video footage for the Devpost demo.
+          timeout 180 target/scripts/run-qemu.sh < /dev/null \
+            > evidence/13-qemu-serial.txt 2>&1 || true
+          echo "== first 40 serial-console lines =="
+          head -40 evidence/13-qemu-serial.txt || true
+
+      - name: Upload genuine QNX build evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qnx-8-target-build
+          path: |
+            evidence/01-host-verify.txt
+            evidence/10-qcc-build.txt
+            evidence/11-qnx-binaries.txt
+            evidence/12-inspect-real-buildfile.txt
+            evidence/12-inspect-real-buildfile.json
+            evidence/13-qemu-serial.txt
+            target/libchronoscope.a
+            target/demo/chronoscope_demo
+            target/resmgr/chronoscope_resmgr
+            target/images/chronoscope-x86_64.ifs
+          if-no-files-found: warn
+          retention-days: 30

@@ -369,3 +369,54 @@ image is the slow part); Stage 7–9 ≈ 30 min.
 A submitted entry with the current evidence can win; an unsubmitted entry with
 perfect QNX footage wins nothing. Treat everything in this document as upside
 that closes the tie-break criterion, not as a submission requirement.
+
+---
+
+## 15. Alternative — do the QNX build from the Mac, via GitHub Actions
+
+You do **not** need Ubuntu installed locally to get a real `qcc`/`mkifs` build.
+GitHub-hosted `ubuntu-22.04` runners are x86_64 Linux (4 CPU / 16 GB / 14 GB SSD,
+free for public repos), and the free QNX Everywhere licence can be installed on
+them headlessly with `qnxsoftwarecenter_clt`. The pattern is used publicly by
+`c-ares` and `qnx-ports/build-files`.
+
+`.github/workflows/qnx-target.yml` is a **manual-only** workflow that does
+exactly that. It never runs on a normal push, so it cannot turn CI red while
+secrets are missing.
+
+One-time setup (MANUAL — you need the free myQNX account and licence key):
+
+```sh
+cd ~/qnx-chronoscope
+gh secret set QNX_USER          # myQNX login email
+gh secret set QNX_PASSWORD      # myQNX password
+gh secret set QNX_LICENSE_KEY   # licence key: myQNX License Manager → Accept + Deploy
+```
+
+Then, from the Mac:
+
+```sh
+gh workflow run qnx-target.yml
+gh run watch                    # ~10–20 min; most of it is the SDP download
+gh run list --workflow=qnx-target.yml --limit 1
+gh run download                 # artefact qnx-8-target-build/
+```
+
+The artefact contains `10-qcc-build.txt`, `11-qnx-binaries.txt`
+(`file(1)` on the QNX/ELF binaries), the host verification log, the real
+buildfile inspection, and the compiled binaries/IFS. Copy those into
+`evidence/` and the §11 README section stays valid — but **do not** claim an
+on-target boot or video from this alone.
+
+Optional, and genuinely slow: `gh workflow run qnx-target.yml -f boot_qemu=true`
+tries a headless QEMU boot under TCG (GitHub runners expose no nested
+virtualisation). Its serial-console log is evidence of boot, not video footage.
+For actual QNX footage you still need the x86_64 Ubuntu machine with a desktop
+from Stages 0–7 above.
+
+If QNX moves the Software Center installer URL, set an Actions variable rather
+than editing the workflow:
+
+```sh
+gh variable set QNX_INSTALLER_URL --body 'https://.../qnx-setup-lin.run'
+```

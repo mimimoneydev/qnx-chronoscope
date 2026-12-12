@@ -375,7 +375,9 @@ buildfile linting and every CLI command.
 * Architecture notes: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 * Reproducing the QNX 8.0 target build, trace capture and footage on Linux:
   [`LINUX_RUNBOOK.md`](LINUX_RUNBOOK.md); evidence status in
-  [`evidence/SUMMARY.md`](evidence/SUMMARY.md).
+  [`evidence/SUMMARY.md`](evidence/SUMMARY.md). From an Apple Silicon Mac, the
+  manual `qnx-target.yml` workflow builds the target on a free x86_64 GitHub
+  runner — see runbook §15 (no local SDP install needed).
 
 ## License
 
