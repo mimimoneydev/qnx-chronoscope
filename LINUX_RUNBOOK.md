@@ -420,3 +420,25 @@ than editing the workflow:
 ```sh
 gh variable set QNX_INSTALLER_URL --body 'https://.../qnx-setup-lin.run'
 ```
+
+### 15.1 Get the myQNX account and licence key (MANUAL, ~10 minutes)
+
+1. Open <https://www.qnx.com/products/everywhere/> (the "Get Started" page;
+   `https://www.qnx.com/getqnx` redirects to the same flow). Choose **create a
+   myQNX account**, use a real email you can access, and verify it. Uganda is
+   not restricted; no payment is required.
+2. Log in and go back to that page. Accept the **non-commercial QNX SDP 8.0
+   licence terms** and complete the licence form (personal details, country
+   Uganda). This is for non-commercial learning/prototyping — read the terms
+   before using the SDP commercially.
+3. Open **myQNX License Manager** from your account dashboard. Find the QNX
+   SDP 8.0 non-commercial licence → **Accept** → **Users** → **Deploy** →
+   enter your own myQNX email. "Accept" alone is not enough: it must be
+   *deployed* to you.
+4. Allow **up to 1 hour** for it to appear. Then your account profile →
+   **Registered Products** shows the **licence key**, serial number and
+   certificate. That key is `QNX_LICENSE_KEY` in §15.
+5. If login fails or the licence never appears, email
+   `myqnx@blackberry.com` — that is QNX's documented route for both problems.
+
+Then set the three secrets and dispatch the workflow exactly as in §15.
