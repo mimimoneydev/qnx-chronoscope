@@ -32,7 +32,8 @@ WARNINGS = -Wall -Wextra -Wformat -Wshadow
 DEFINES  = -D_POSIX_C_SOURCE=200809L -DQNX_8_0
 CFLAGS   = $(CCV) $(WARNINGS) $(DEFINES) -O2 -g -I$(INC_DIR)
 LDFLAGS  = $(CCV)
-LDLIBS   = -lslog2 -lpthread
+# QNX Neutrino 8.0 provides pthread in libc; there is no separate libpthread.
+LDLIBS   = -lslog2
 
 # Sources that make up the static instrumentation library.
 LIB_SRCS = $(LIB_DIR)/chronoscope.c

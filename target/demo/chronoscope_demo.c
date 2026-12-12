@@ -54,6 +54,19 @@
 #define SIGEV_PULSE_PRIO_INHERIT (-1)
 #endif
 
+/* QNX SDP 8.0 also dropped the SIGEV_PULSE_INIT() helper macro. Initialise
+ * the sigevent with the same fields the macro has always set. */
+#ifndef SIGEV_PULSE_INIT
+#define SIGEV_PULSE_INIT(ev, coid, prio, code, value)          \
+    do {                                                      \
+        (ev)->sigev_notify = SIGEV_PULSE;                     \
+        (ev)->sigev_coid = (coid);                            \
+        (ev)->sigev_priority = (prio);                        \
+        (ev)->sigev_value.sival_int = (int)(value);            \
+        (ev)->sigev_code = (code);                            \
+    } while (0)
+#endif
+
 typedef struct brake_msg {
     uint32_t  seq;
     uint32_t  service_us;
