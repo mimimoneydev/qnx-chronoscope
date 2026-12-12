@@ -41,6 +41,8 @@
 
 #include <sys/neutrino.h>
 #include <sys/netmgr.h>
+/* QNX 8.0 declares SIGEV_PULSE_PRIO_INHERIT here, not in <sys/neutrino.h>. */
+#include <sys/siginfo.h>
 
 #define PULSE_CODE_TICK   (_PULSE_CODE_MINAVAIL + 3)
 
