@@ -365,6 +365,27 @@ buildfile linting and every CLI command.
 
 ---
 
+## Compiled with QNX SDP 8.0 (x86_64)
+
+The target layer was compiled with the real QNX 8.0 toolchain on a GitHub-hosted
+x86_64 Ubuntu runner (`.github/workflows/qnx-target.yml`, run
+`49012480374`):
+
+- `qcc -Vgcc_ntox86_64` compiled `target/lib/chronoscope.c`,
+  `target/demo/chronoscope_demo.c` and `target/resmgr/chronoscope_resmgr.c`;
+  `mkifs` produced `chronoscope-x86_64.ifs`.
+- `file(1)` reports QNX/ELF x86-64 binaries with `/usr/lib/ldqnx-64.so.2`.
+- Full logs: [`evidence/10-qcc-build.txt`](evidence/10-qcc-build.txt) and
+  [`evidence/11-qnx-binaries.txt`](evidence/11-qnx-binaries.txt); binaries in
+  [`evidence/qnx-target/`](evidence/qnx-target/).
+- State now tracked in [`evidence/SUMMARY.md`](evidence/SUMMARY.md).
+
+This fixes genuine QNX 7→8 API breaks that host-side tests could not detect:
+the variadic `procmgr_ability()` tuple API, removed `SIGEV_PULSE_INIT` /
+`SIGEV_PULSE_PRIO_INHERIT` / `SETIOV` helpers, pthread in libc, and the modern
+`mkifs` buildfile. **No target boot or trace was captured** — the workbench's
+"verified fix" is still model-scoped until a real `traceprinter` capture exists.
+
 ## Submission
 
 * Category: **Developer Tooling & Host Tools**

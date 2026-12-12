@@ -1,0 +1,40 @@
+QNX SDP 8.0 host build — 2026-12-12 19:06:45 UTC
+runner: Linux runnervm6a5jo 6.8.0-1073-azure #82~22.04.1-Ubuntu SMP Tue Oct 27 22:13:07 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
+qcc:    /home/runner/work/qnx-chronoscope/qnx-chronoscope/qnx800/host/linux/x86_64/usr/bin/qcc
+mkifs:  /home/runner/work/qnx-chronoscope/qnx-chronoscope/qnx800/host/linux/x86_64/usr/bin/mkifs
+qcc version: cc: no files to process
+QNX_HOST   = /home/runner/work/qnx-chronoscope/qnx-chronoscope/qnx800/host/linux/x86_64
+QNX_TARGET = /home/runner/work/qnx-chronoscope/qnx-chronoscope/qnx800/target/qnx
+CPU        = x86_64
+rm -f /home/runner/work/qnx-chronoscope/qnx-chronoscope/target/lib/chronoscope.o /home/runner/work/qnx-chronoscope/qnx-chronoscope/target/libchronoscope.a \
+      /home/runner/work/qnx-chronoscope/qnx-chronoscope/target/demo/chronoscope_demo /home/runner/work/qnx-chronoscope/qnx-chronoscope/target/resmgr/chronoscope_resmgr \
+      /home/runner/work/qnx-chronoscope/qnx-chronoscope/target/images/chronoscope-*.ifs
+/home/runner/work/qnx-chronoscope/qnx-chronoscope/qnx800/host/linux/x86_64/usr/bin/qcc -Vgcc_ntox86_64 -Wall -Wextra -Wformat -Wshadow -D_POSIX_C_SOURCE=200809L -DQNX_8_0 -O2 -g -I/home/runner/work/qnx-chronoscope/qnx-chronoscope/target/include -c /home/runner/work/qnx-chronoscope/qnx-chronoscope/target/lib/chronoscope.c -o /home/runner/work/qnx-chronoscope/qnx-chronoscope/target/lib/chronoscope.o
+In file included from /home/runner/work/qnx-chronoscope/qnx-chronoscope/target/lib/chronoscope.c:14:
+/home/runner/work/qnx-chronoscope/qnx-chronoscope/target/include/chronoscope.h:6:40: warning: "/*" within comment [-Wcomment]
+    6 |  * The host-side workbench (chronoscope/*.py) audits a QNX Neutrino 8.0
+      |                                         
+ar rcs /home/runner/work/qnx-chronoscope/qnx-chronoscope/target/libchronoscope.a /home/runner/work/qnx-chronoscope/qnx-chronoscope/target/lib/chronoscope.o
+/home/runner/work/qnx-chronoscope/qnx-chronoscope/qnx800/host/linux/x86_64/usr/bin/qcc -Vgcc_ntox86_64 -Wall -Wextra -Wformat -Wshadow -D_POSIX_C_SOURCE=200809L -DQNX_8_0 -O2 -g -I/home/runner/work/qnx-chronoscope/qnx-chronoscope/target/include /home/runner/work/qnx-chronoscope/qnx-chronoscope/target/demo/chronoscope_demo.c /home/runner/work/qnx-chronoscope/qnx-chronoscope/target/libchronoscope.a -Vgcc_ntox86_64 -lslog2 -o /home/runner/work/qnx-chronoscope/qnx-chronoscope/target/demo/chronoscope_demo
+In file included from /home/runner/work/qnx-chronoscope/qnx-chronoscope/target/demo/chronoscope_demo.c:31:
+/home/runner/work/qnx-chronoscope/qnx-chronoscope/target/include/chronoscope.h:6:40: warning: "/*" within comment [-Wcomment]
+    6 |  * The host-side workbench (chronoscope/*.py) audits a QNX Neutrino 8.0
+      |                                         
+/home/runner/work/qnx-chronoscope/qnx-chronoscope/qnx800/host/linux/x86_64/usr/bin/qcc -Vgcc_ntox86_64 -Wall -Wextra -Wformat -Wshadow -D_POSIX_C_SOURCE=200809L -DQNX_8_0 -O2 -g -I/home/runner/work/qnx-chronoscope/qnx-chronoscope/target/include /home/runner/work/qnx-chronoscope/qnx-chronoscope/target/resmgr/chronoscope_resmgr.c /home/runner/work/qnx-chronoscope/qnx-chronoscope/target/libchronoscope.a -Vgcc_ntox86_64 -lslog2 -o /home/runner/work/qnx-chronoscope/qnx-chronoscope/target/resmgr/chronoscope_resmgr
+In file included from /home/runner/work/qnx-chronoscope/qnx-chronoscope/target/resmgr/chronoscope_resmgr.c:24:
+/home/runner/work/qnx-chronoscope/qnx-chronoscope/target/include/chronoscope.h:6:40: warning: "/*" within comment [-Wcomment]
+    6 |  * The host-side workbench (chronoscope/*.py) audits a QNX Neutrino 8.0
+      |                                         
+/home/runner/work/qnx-chronoscope/qnx-chronoscope/target/resmgr/chronoscope_resmgr.c: In function 'main':
+/home/runner/work/qnx-chronoscope/qnx-chronoscope/target/resmgr/chronoscope_resmgr.c:185:19: warning: assignment to 'int (*)(resmgr_context_t *, io_devctl_t *, void *)' {aka 'int (*)(struct _resmgr_context *, io_devctl_t *, void *)'} from incompatible pointer type 'int (*)(resmgr_context_t *, io_devctl_t *, iofunc_ocb_t *)' {aka 'int (*)(struct _resmgr_context *, io_devctl_t *, struct _iofunc_ocb *)'} [-Wincompatible-pointer-types]
+  185 |     ifuncs.devctl = chrono_io_devctl;
+      |                   ^
+/home/runner/work/qnx-chronoscope/qnx-chronoscope/qnx800/host/linux/x86_64/usr/bin/mkifs /home/runner/work/qnx-chronoscope/qnx-chronoscope/target/images/chronoscope.build /home/runner/work/qnx-chronoscope/qnx-chronoscope/target/images/chronoscope-x86_64.ifs
+
+Built:
+  /home/runner/work/qnx-chronoscope/qnx-chronoscope/target/libchronoscope.a
+  /home/runner/work/qnx-chronoscope/qnx-chronoscope/target/demo/chronoscope_demo
+  /home/runner/work/qnx-chronoscope/qnx-chronoscope/target/resmgr/chronoscope_resmgr
+  /home/runner/work/qnx-chronoscope/qnx-chronoscope/target/images/chronoscope-x86_64.ifs
+
+Next: ./scripts/run-qemu.sh   (x86_64) or follow scripts/run-rpi5.md

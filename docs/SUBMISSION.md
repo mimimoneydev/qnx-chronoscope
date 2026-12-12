@@ -344,9 +344,12 @@ fits "Developer Tooling & Host Tools", and applies QNX 8.0 APIs/SDKs throughout.
 
 ## 8. Known risks, stated honestly
 
-1. **No live QNX 8.0 capture.** The QNX SDP 8.0 toolchain and a QNX target were
-   not available in this environment, so the target C code is uncompiled and no
-   real `traceprinter` dump is included. The host tool, its importers (tested
+1. **No live QNX 8.0 capture (build gap closed, boot/trace still open).** As of
+   12 Dec 2026 the target C code **has been compiled with the real QNX SDP 8.0
+   `qcc` and `mkifs`** on a GitHub-hosted x86_64 runner (run `49012480374`);
+   logs and binaries are in `evidence/`. No QNX target was booted and no real
+   `traceprinter` dump is included yet, so model-vs-target drift remains
+   unmeasured. The host tool, its importers (tested
    with `traceprinter`-compatible sample artifacts), the buildfile lint and all
    71 tests were executed. `target/README.md` contains an explicit
    verified-vs-requires-hardware table. Judges with SDP 8.0 can build in four

@@ -1,0 +1,4 @@
+target/libchronoscope.a:              current ar archive
+target/demo/chronoscope_demo:         ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /usr/lib/ldqnx-64.so.2, BuildID[md5/uuid]=aa30d5cc654fe607b13588d426f1b038, with debug_info, not stripped
+target/resmgr/chronoscope_resmgr:     ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /usr/lib/ldqnx-64.so.2, BuildID[md5/uuid]=6287168d36261739a20c769cd27ed48d, with debug_info, not stripped
+target/images/chronoscope-x86_64.ifs: ELF 64-bit LSB executable, x86-64, version 1 (SYSV), statically linked, stripped

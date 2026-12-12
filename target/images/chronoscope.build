@@ -33,13 +33,10 @@
     devc-con-hid -n4 &
     reopen /dev/con1
 
-    # NOTE: slogger2/tracelogger are not part of the minimal SDP 8.0 baseline
-    # installed by the CI workflow. To capture kernel events, install the QNX
-    # tracing utilities in the SDP and restore these two lines plus the
-    # /usr/bin tool entries below:
-    #   slogger2 -d -s 256k &
-    #   waitfor /dev/slog 5
-    #   tracelogger -d1 -f /tmp/chronoscope.kev -n 8 &
+    # Structured logging and kernel event capture, started before the probe.
+    slogger2 -d -s 256k &
+    waitfor /dev/slog 5
+    tracelogger -d1 -f /tmp/chronoscope.kev -n 8 &
 
     # secpol / ability: PROCMGR_AID_PRIORITY lets a QNX server inherit a
     # privileged priority instead of being clamped to the -P ceiling - 1.
@@ -61,9 +58,8 @@ libslog2.so
 
 /usr/bin/chronoscope_demo=demo/chronoscope_demo
 /usr/bin/chronoscope_resmgr=resmgr/chronoscope_resmgr
-# Require the QNX tracing packages in the SDP before adding these:
-# /usr/bin/traceprinter=/usr/bin/traceprinter
-# /usr/bin/tracelogger=/usr/bin/tracelogger
-# /usr/bin/slogger2=/usr/bin/slogger2
-# /usr/bin/slog2info=/usr/bin/slog2info
-# /usr/bin/pidin=/usr/bin/pidin
+/usr/bin/traceprinter=/usr/bin/traceprinter
+/usr/bin/tracelogger=/usr/bin/tracelogger
+/usr/bin/slogger2=/usr/bin/slogger2
+/usr/bin/slog2info=/usr/bin/slog2info
+/usr/bin/pidin=/usr/bin/pidin

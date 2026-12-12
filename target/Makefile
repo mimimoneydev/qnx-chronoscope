@@ -36,7 +36,7 @@ resmgr: $(RESMGR_DIR)/chronoscope_resmgr
 # mkifs consumes the .build buildfile; the resulting IFS is bootable on the
 # chosen 64-bit target. See target/images/chronoscope.build.
 image: lib demo resmgr
-	$(MKIFS) $(IMAGE_DIR)/chronoscope.build $(IMAGE_DIR)/chronoscope-$(CPU).ifs
+	$(MKIFS) $(or $(BUILDFILE),$(IMAGE_DIR)/chronoscope.build) $(IMAGE_DIR)/chronoscope-$(CPU).ifs
 
 install: all
 	@echo "Copy to the QNX target (adjust TARGET_IP / TARGET_USER):"
