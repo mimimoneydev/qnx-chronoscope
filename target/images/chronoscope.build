@@ -50,11 +50,11 @@
     /usr/bin/chronoscope_demo --inherit --iterations 10
 }
 
-[data=c]
+# QNX SDP 8.0: the old [data=c] attribute is no longer supported by mkifs,
+# and pthread lives in libc (there is no libpthread.so on the target).
 libc.so
 libm.so
 libslog2.so
-libpthread.so
 
 /usr/bin/chronoscope_demo=demo/chronoscope_demo
 /usr/bin/chronoscope_resmgr=resmgr/chronoscope_resmgr
