@@ -128,8 +128,12 @@ static int chrono_io_devctl(resmgr_context_t *ctp, io_devctl_t *msg,
     memset(&msg->o, 0, sizeof(msg->o));
     msg->o.ret_val = status;
     if (nbytes > 0) {
-        /* Reply with the header plus the outgoing payload. */
-        return _RESMGR_PTR(ctp, &msg->o, sizeof(msg->o) + (size_t)nbytes);
+        /* Reply with the header plus the outgoing payload. QNX SDP 8.0 no
+         * longer exposes the old SETIOV() helper used by _RESMGR_PTR(), so
+         * fill ctp->iov directly and return the equivalent NPARTS(1). */
+        ctp->iov[0].iov_base = &msg->o;
+        ctp->iov[0].iov_len = sizeof(msg->o) + (size_t)nbytes;
+        return _RESMGR_NPARTS(1);
     }
     return EOK;
 }
