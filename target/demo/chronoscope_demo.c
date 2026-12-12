@@ -41,10 +41,18 @@
 
 #include <sys/neutrino.h>
 #include <sys/netmgr.h>
-/* QNX 8.0 declares SIGEV_PULSE_PRIO_INHERIT here, not in <sys/neutrino.h>. */
 #include <sys/siginfo.h>
 
 #define PULSE_CODE_TICK   (_PULSE_CODE_MINAVAIL + 3)
+
+/* QNX SDP 8.0 public headers no longer export SIGEV_PULSE_PRIO_INHERIT, but
+ * the documented value is unchanged: -1 means "don't modify the receiving
+ * thread's priority when the pulse arrives". QNX 8.0.6 release notes still
+ * describe pulses created with that value, so keep the source portable to
+ * both 7.x and 8.0 without changing behaviour. */
+#ifndef SIGEV_PULSE_PRIO_INHERIT
+#define SIGEV_PULSE_PRIO_INHERIT (-1)
+#endif
 
 typedef struct brake_msg {
     uint32_t  seq;
