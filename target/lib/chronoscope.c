@@ -229,21 +229,23 @@ void chrono_priority_boost(const char *thread, int from_priority, int to_priorit
 
 int chrono_grant_priority_ability(void)
 {
-    procmgr_ability_t abilities[2];
-    unsigned flags;
-
-    /* QNX 8.0: without PROCMGR_AID_PRIORITY a server that inherits priority
-     * is clamped to (procnto -P ceiling - 1), i.e. 62 with the default -P 63.
-     * See System Architecture > Priority inheritance and messages. */
-    memset(abilities, 0, sizeof(abilities));
-    abilities[0].ability = PROCMGR_AID_PRIORITY;
-    abilities[0].flags   = PROCMGR_ADV_NONROOT | PROCMGR_AOP_ALLOW |
-                           PROCMGR_AINHERIT_YES;
-    abilities[1].ability = PROCMGR_AID_EOL;
-
-    flags = 0;
-    /* pid 0 == calling process (QNX C Library Reference > procmgr_ability). */
-    if (procmgr_ability((pid_t)0, abilities, flags) == -1) {
+    /* QNX SDP 8.0 changed procmgr_ability() from the old array-of-structs
+     * form to a variadic list of (domain flags | op flags | ability ID)
+     * tuples, terminated by PROCMGR_AID_EOL. Verified by a real
+     * `qcc -Vgcc_ntox86_64` build on GitHub's x86_64 Ubuntu runner.
+     *
+     * Without PROCMGR_AID_PRIORITY a server that inherits priority is
+     * clamped to (procnto -P ceiling - 1), i.e. 62 with the default -P 63.
+     * See System Architecture > Priority inheritance and messages.
+     *
+     * pid 0 == calling process (QNX C Library Reference > procmgr_ability).
+     */
+    if (procmgr_ability((pid_t)0,
+                        PROCMGR_ADN_ROOT | PROCMGR_AOP_ALLOW |
+                            PROCMGR_AOP_INHERIT_YES | PROCMGR_AID_PRIORITY,
+                        PROCMGR_ADN_NONROOT | PROCMGR_AOP_ALLOW |
+                            PROCMGR_AOP_INHERIT_YES | PROCMGR_AID_PRIORITY,
+                        PROCMGR_AID_EOL) == -1) {
         return -1;
     }
     chrono_event("ABILITY", "PROCMGR_AID_PRIORITY granted");

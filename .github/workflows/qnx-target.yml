@@ -44,8 +44,9 @@ jobs:
         run: |
           set -euo pipefail
           sudo apt-get update
+          # Keep this minimal: QEMU is only needed for the optional boot step.
           sudo apt-get install -y --no-install-recommends \
-            curl ca-certificates file qemu-system-x86 qemu-utils
+            curl ca-certificates file
 
       - name: Install QNX SDP 8.0 from myQNX (headless)
         env:
@@ -143,6 +144,7 @@ jobs:
         if: ${{ inputs.boot_qemu }}
         run: |
           set -uo pipefail
+          sudo apt-get install -y --no-install-recommends qemu-system-x86 qemu-utils
           # GitHub-hosted Linux runners do not expose nested virtualisation;
           # QEMU falls back to TCG, which is slow. A serial-console log is the
           # honest output here; it is NOT video footage for the Devpost demo.
