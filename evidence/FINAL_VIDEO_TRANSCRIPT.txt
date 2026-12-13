@@ -1,0 +1,111 @@
+CHRONOSCOPE FOR QNX 8.0 — FINAL VIDEO TRANSCRIPT
+================================================
+
+File: evidence/chronoscope-final.mp4
+Duration: 167.74 seconds (2:47.74), 1920x1080, 30 fps
+Status: under the Devpost 3-minute limit.
+
+The video has three parts:
+  1. Original narrated demo (00:00 - 02:14.63)
+  2. Real QNX 8.0 target evidence clip, on-screen text only (02:14.63 - 02:34.63)
+  3. Evidence outro with new narration and on-screen text (02:34.63 - 02:47.74)
+
+
+PART 1 — ORIGINAL NARRATED DEMO (00:00 - 02:14.63)
+----------------------------------------------------
+
+1. Chronoscope for QNX 8.0. Prove exactly when your code runs. A host-based
+   determinism workbench for hard real-time systems.
+
+2. On a hard real-time OS, a missed deadline is a defect, not a slowdown.
+   Finding the cause today means reading kernel trace dumps by hand.
+
+3. Describe the system in TOML. Chronoscope simulates the modelled Neutrino
+   8.0 scheduler, audits every deadline, derives a fix verified by
+   re-simulation, and reconciles against target traces.
+
+4. Here is real output from the shipped brake-by-wire model. Non-deterministic,
+   fifty-seven out of one hundred. Two missed deadlines, twelve priority
+   inversions, and the blocking thread named.
+
+5. The report is one offline HTML file with an interactive per-thread timeline,
+   deadline markers, inversion shading and structured timing evidence.
+
+6. The cause is a channel created with the fixed-priority flag, which disables
+   QNX message-driven priority inheritance. A priority fifty client waits behind
+   priority thirty logging.
+
+7. The Determinism Autopilot does not guess. It generates eighteen valid QNX
+   configurations, re-simulates and re-audits every one, and keeps only a
+   measurable improvement.
+
+8. One patch clears fixed priority on the brake channel. Score fifty-seven to
+   one hundred, two deadline misses to zero, twelve inversions to zero, verified
+   by re-simulation on the modelled scheduler. Target calibration is next.
+
+9. The repository also ships QNX 8.0 target code: native message passing, a
+   resource manager, slogger2 instrumentation, and an instrumented mkifs image.
+
+10. The host importers close the loop for traceprinter, slog2info and pidin
+    formats. Reconcile the model against a measured QNX target trace once a
+    real capture is available; the shipped samples are synthetic.
+
+11. Everything is reproducible: an eleven-step hands-on codelab, seventy-one
+    tests, continuous integration, and an MIT licence.
+
+12. Chronoscope for QNX 8.0. Prove exactly when your code runs. Clone the
+    repository and try the sixty-second quickstart.
+
+
+PART 2 — REAL QNX 8.0 TARGET EVIDENCE (02:14.63 - 02:34.63)
+------------------------------------------------------------
+
+On-screen text only; no narration. These are genuine lines rendered from the
+QNX 8.0 target serial console and captured logs:
+
+QNX qnxqemu 8.0.0 x86_64
+Chronoscope QNX 8.0 demo: fixed_priority=1, iterations=10, misses=2, worst=1543 us
+Chronoscope QNX 8.0 demo: fixed_priority=0, iterations=10, misses=1, worst=1843 us
+Dec 13 09:14:37.371             chronoscope.675866               events      0  CHRONO 79592397 pedal_sampler DEMO_SUMMARY misses=2 worst_response=1543
+Dec 13 09:14:37.530             chronoscope.684058               events      0  CHRONO 79751578 pedal_sampler DEMO_SUMMARY misses=1 worst_response=1843
+slog2info: 19037 bytes of genuine QNX 8.0 probe log
+pidin:     13221 bytes of genuine QNX 8.0 process snapshot
+procnto-smp-instr: confirmed in pidin
+
+
+PART 3 — EVIDENCE OUTRO (02:34.63 - 02:47.74)
+----------------------------------------------
+
+Narration:
+
+"Evidence from a real QNX 8.0 target. The instrumented kernel booted under QEMU
+on x86_64. The compiled Chronoscope demo ran on target, and genuine slog2info
+and pidin captures are in the evidence folder. Priority inheritance boosts are
+visible in the target log. A clean traceprinter dump is not available, so
+measured model to target drift is not claimed."
+
+On-screen text:
+
+EVIDENCE - REAL QNX 8.0 TARGET
+QNX 8.0.0 booted under QEMU x86_64 (TCG)
+procnto-smp-instr confirmed in genuine pidin snapshot
+Compiled Chronoscope demo ran on target
+Genuine slog2info: PRIORITY_BOOST brake_server 20 -> 50
+Captures: qnx-boot.log, chronoscope.slog, pidin.txt
+No clean traceprinter dump - drift NOT claimed
+
+
+SOURCE EVIDENCE
+---------------
+
+- evidence/qnx-boot.log — real QNX 8.0.0 serial-console boot log.
+- evidence/chronoscope.slog — genuine slog2info output from both target runs.
+- evidence/pidin.txt — genuine pidin process snapshot from the target.
+- evidence/qnx-demo-output.txt — stdout from both compiled demo runs on target.
+- evidence/10-qcc-build.txt and evidence/11-qnx-binaries.txt — real SDP 8.0
+  qcc/mkifs build evidence from the x86_64 runner.
+- evidence/SUMMARY.md — current evidence ledger.
+
+Honesty note: the target segment is a rendered serial-console/log clip, not a
+graphical screen recording. A clean traceprinter dump is still unavailable, so
+reconcile reports NO COMPARABLE DATA rather than claiming measured drift.

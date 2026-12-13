@@ -3,6 +3,11 @@
 **File:** `demo/chronoscope-demo.mp4` (H.264 1920×1080 30 fps / AAC,
 `00:02:14.63` — under the Devpost 3-minute limit).
 
+**Final upload file:** `evidence/chronoscope-final.mp4` (167.74 s / 2:47.74,
+1920×1080, 30 fps). This is the original narrated demo plus the real QNX 8.0
+target evidence clip and a narrated evidence outro. Full text:
+[`evidence/FINAL_VIDEO_TRANSCRIPT.txt`](../evidence/FINAL_VIDEO_TRANSCRIPT.txt).
+
 **YouTube thumbnail:** `docs/assets/chronoscope-youtube-thumbnail.png`
 (1280×720, 16:9). Use it when publishing the video; the artwork uses the
 project logo's blue/cyan/gold identity and contains no third-party marks.

@@ -15,7 +15,7 @@
 **Devpost category:** Developer Tooling & Host Tools
 **Repository:** <https://github.com/mimimoneydev/qnx-chronoscope>
 **Codelab:** <https://mimimoneydev.github.io/qnx-chronoscope/>
-**Demo video:** [`demo/chronoscope-demo.mp4`](demo/chronoscope-demo.mp4) (00:02:14.63, under the 3-minute limit) · upload pack [`demo/VIDEO.md`](demo/VIDEO.md) · public YouTube link goes in [`docs/SUBMISSION.md`](docs/SUBMISSION.md) after upload
+**Demo video:** [`evidence/chronoscope-final.mp4`](evidence/chronoscope-final.mp4) (00:02:47.74, under the 3-minute limit) · transcript [`evidence/FINAL_VIDEO_TRANSCRIPT.txt`](evidence/FINAL_VIDEO_TRANSCRIPT.txt) · upload pack [`demo/VIDEO.md`](demo/VIDEO.md) · public YouTube link goes in [`docs/SUBMISSION.md`](docs/SUBMISSION.md) after upload
 **CI:** [`.github/workflows/ci.yml`](.github/workflows/ci.yml) — 3 OSes × Python 3.11–3.13, strict determinism gate, importers, reconciliation and generated-artifact reproducibility
 
 ---
