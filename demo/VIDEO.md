@@ -1,7 +1,8 @@
 # Demo video — upload pack
 
-**File:** `demo/chronoscope-demo.mp4` (H.264 1920×1080 30 fps / AAC,
-`00:02:14.63` — under the Devpost 3-minute limit).
+**Base file:** `demo/chronoscope-demo.mp4` (H.264 1920×1080 30 fps / AAC,
+`00:02:14.63`). **Final upload file:** `evidence/chronoscope-final.mp4`
+(`00:02:47.74`, under the Devpost 3-minute limit); see below.
 
 **Final upload file:** `evidence/chronoscope-final.mp4` (167.74 s / 2:47.74,
 1920×1080, 30 fps). This is the original narrated demo plus the real QNX 8.0
@@ -55,8 +56,9 @@ It models a real-time system in TOML, simulates the modelled QNX 8.0 scheduler,
 audits every deadline, derives a configuration fix verified by counterfactual
 re-simulation, imports traceprinter / slog2info / pidin artifacts and publishes
 a standalone offline HTML timing report. The shipped trace samples are
-synthetic; calibrating the model against a real QNX 8.0 target capture is the
-next step.
+synthetic, but genuine QNX 8.0 target artifacts were captured later in `evidence/`:
+qcc/mkifs build logs, a boot log, slog2info and pidin captures, and a final
+video segment that cites them. Measured WCET calibration remains open.
 
 Demo (all terminal output is real, captured at build time):
   00:00  The problem and the reproducible loop
@@ -81,9 +83,11 @@ Python 3.11+ standard library only; no pip install and no QNX licence are
 needed to run the host tool. Try the 60-second quickstart in the README.
 
 Note: the QNX target-side C sources require QNX SDP 8.0 to compile and a QNX
-8.0 target to capture live traces. target/README.md states exactly what was
-executed here and what requires hardware. No on-target execution is claimed
-without captured artifacts.
+8.0 target to capture live traces. They were compiled with real SDP 8.0, and
+QNX 8.0.0 was booted under QEMU on x86_64 Ubuntu; genuine slog2info/pidin
+captures are in `evidence/`. target/README.md states exactly what was executed.
+No measured model-vs-target WCET agreement is claimed: `reconcile` reports
+NO COMPARABLE DATA.
 ```
 
 ### Tags
@@ -127,6 +131,11 @@ traceprinter, slogger2, mkifs, embedded, automotive, DevOps, Devpost, hackathon
     tests, continuous integration, and an MIT licence.
 12. Chronoscope for QNX 8.0. Prove exactly when your code runs. Clone the
     repository and try the sixty-second quickstart.
+
+Post-production note: segments 1-12 are the original narration and predate the
+VPS capture. In the final cut they are followed by a 20-second real QNX target
+evidence clip and a narrated outro that explicitly names `qnx-boot.log`,
+`chronoscope.slog` and `pidin.txt`. See `evidence/FINAL_VIDEO_TRANSCRIPT.txt`.
 
 ---
 

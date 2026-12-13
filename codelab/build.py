@@ -68,6 +68,12 @@ def render_markdown() -> str:
         "> diagnosing and fixing a priority inversion using the QNX Neutrino",
         "> scheduler's native message passing, then verifying the result",
         "> against real `traceprinter` / `slog2info` / `pidin` output.",
+        ">",
+        "> **Real target evidence is available in the repository:** SDP 8.0 build",
+        "> logs, a QNX 8.0.0 QEMU boot log, genuine `slog2info`/`pidin` captures",
+        "> from an x86_64 Ubuntu server and a final narrated video are in",
+        "> [`evidence/`](../evidence/README.md). `evidence/SUMMARY.md` states",
+        "> exactly what was captured; a clean `traceprinter` dump is still absent.",
         "",
         "## What you will learn",
         "",
@@ -336,6 +342,11 @@ def render_html() -> str:
   system, "it usually finishes in 2 ms" is not an engineering statement. This
   codelab produces a machine-checkable answer to <em>when</em> code runs, what
   blocked it, and what happens if you change the QNX configuration.</div>
+  <div class="msg"><b>Real target evidence:</b> the repo includes SDP 8.0 build
+  logs, a QNX 8.0.0 QEMU boot log, genuine <code>slog2info</code>/<code>pidin</code>
+  captures from an x86_64 Ubuntu server and a final narrated video in
+  <code>evidence/</code>. <code>evidence/SUMMARY.md</code> states exactly what
+  exists; a clean <code>traceprinter</code> dump is still absent.</div>
 </section>
 
 <section class="card">

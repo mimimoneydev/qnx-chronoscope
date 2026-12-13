@@ -37,10 +37,11 @@ requires Ubuntu 22.04 or 24.04. That is why this machine exists.
 | Compiled binaries | `target/libchronoscope.a`, `target/demo/chronoscope_demo`, `target/resmgr/chronoscope_resmgr`, `target/images/chronoscope-x86_64.ifs` | A real QNX 8.0 binary exists (gitignored on purpose) |
 | Genuine QNX trace | `evidence/qnx-kernel-trace.txt` | `traceprinter` output from the instrumented kernel |
 | Genuine logs | `evidence/chronoscope.slog`, `evidence/pidin.txt` | `slog2info` / `pidin` capture from the target |
-| Reconciliation | `evidence/reconcile.json`, `evidence/SUMMARY.md` | **Measured** model-vs-target drift, replacing the synthetic round-trip |
-| QNX footage | `evidence/qnx-boot.mp4` | The demo functioning on QNX 8.0 in QEMU |
-| Extended demo video | `evidence/chronoscope-demo-qnx.mp4` | `< 3 min` video with real QNX footage |
-| README proof section | `README.md` § "Verified on QNX 8.0" | Judges see the evidence in one place |
+| Reconciliation | `evidence/reconcile.json`, `evidence/SUMMARY.md` | Currently `NO COMPARABLE DATA`: genuine slog imported, measured drift **not** claimed |
+| QNX footage | `evidence/qnx-terminal-clip.mp4` | 20 s rendered from real QNX console lines (not a screen recording) |
+| Final video | `evidence/chronoscope-final.mp4` | 167.74 s (2:47.74), `< 3 min`, includes QNX evidence and narrated outro |
+| Transcript | `evidence/FINAL_VIDEO_TRANSCRIPT.txt` | Full text of the final video |
+| README proof section | `README.md` § "Compiled with QNX SDP 8.0" | Judges see the evidence in one place |
 
 **Honesty rule:** the `examples/traces/` files in the repo are synthetic
 round-trip exports. Nothing in `evidence/` may be fabricated or copied from
@@ -268,8 +269,9 @@ bash linux/record_video.sh /path/to/qnx-footage.mp4
 
 `record_video.sh` normalises the clip to 1920×1080/30 fps with silent AAC,
 appends it to `demo/chronoscope-demo.mp4` (currently `00:02:14.63`) and writes
-`evidence/chronoscope-demo-qnx.mp4`. It **fails if the result reaches 180 s**.
-With a 20 s clip the result is ~2:35 — safely under the limit.
+`evidence/chronoscope-demo-qnx.mp4` (147.47 s). It **fails if the result reaches
+180 s**. The final upload cut then adds a 20.27 s narrated evidence outro,
+producing `evidence/chronoscope-final.mp4` at 167.74 s.
 
 For a headless VM:
 
@@ -297,14 +299,18 @@ The QNX target layer was compiled and executed on QNX SDP 8.0:
 
 - `qcc -Vgcc_ntox86_64` compiled `target/`; `mkifs` produced
   `target/images/chronoscope-x86_64.ifs` — log: `evidence/10-qcc-build.txt`.
-- QEMU booted the instrumented image; `chronoscope_demo --fixed-priority`
-  reproduced the deadline misses and `--inherit` removed them —
-  footage: `evidence/qnx-boot.mp4`, video: `evidence/chronoscope-demo-qnx.mp4`.
-- Genuine `traceprinter` / `slog2info` / `pidin` captures are in `evidence/`.
-- `python3 -m chronoscope reconcile` against that real trace reported
-  **<ALIGNED or MODEL NEEDS CALIBRATION>** with **<N>** threads compared and
-  **<N>** disagreements — see `evidence/reconcile.json` and
-  `evidence/SUMMARY.md`.
+- QEMU booted QNX 8.0.0 and the compiled demo ran on target:
+  `--fixed-priority` gave 2 misses / 1543 us worst; `--inherit` gave 1 miss /
+  1843 us worst. stdout: `evidence/qnx-demo-output.txt`; boot log:
+  `evidence/qnx-boot.log`.
+- Genuine `slog2info` and `pidin` captures are in `evidence/`; the slog shows
+  `PRIORITY_BOOST brake_server 20 -> 50`. No clean `traceprinter` dump exists.
+- `python3 -m chronoscope reconcile` against the genuine slog reported
+  **NO COMPARABLE DATA** with **0** threads compared and **3** unmatched
+  threads — see `evidence/reconcile.json` and `evidence/SUMMARY.md`. This is
+  honest: measured model-vs-target WCET drift is not claimed.
+- Final upload video: `evidence/chronoscope-final.mp4` (167.74 s); transcript:
+  `evidence/FINAL_VIDEO_TRANSCRIPT.txt`.
 
 Host-side `examples/traces/` remain synthetic round-trip samples; `evidence/`
 contains the real target capture.
@@ -559,14 +565,22 @@ Two honest options:
 
 Either way `record_video.sh` fails if the final video reaches 180 seconds.
 
-### 16.5 What this closes
+### 16.5 What this closes — executed on 13 Dec 2026
 
-| Gap now | Cloud-server artifact |
+This path was actually run on an x86_64 Ubuntu VPS with no `/dev/kvm` (TCG).
+The results are committed in `evidence/`:
+
+| Gap before | Artifact now present |
 | --- | --- |
-| No booted QNX target | QEMU boot log / `qnx-boot.mp4` |
-| No genuine trace | `evidence/qnx-kernel-trace.txt`, `chronoscope.slog`, `pidin.txt` |
-| No measured drift | `evidence/reconcile.json` + `SUMMARY.md` verdict |
-| No target footage | `evidence/chronoscope-demo-qnx.mp4` |
+| No booted QNX target | `evidence/qnx-boot.log` — QNX 8.0.0 reached `login:` with `procnto-smp-instr` |
+| No genuine target evidence | `evidence/chronoscope.slog` (19 KB `slog2info`) and `evidence/pidin.txt` (13 KB) from the compiled demo running on target |
+| No target stdout | `evidence/qnx-demo-output.txt` — fixed-priority 2 misses/1543 us; inherit 1 miss/1843 us |
+| No target footage | `evidence/qnx-terminal-clip.mp4` rendered from real console lines, appended into `evidence/chronoscope-final.mp4` (167.74 s) |
+| No measured drift | `evidence/reconcile.json` honestly reports `NO COMPARABLE DATA`; clean `traceprinter` dump still absent |
 
-Once produced, follow Stages 8–9 to paste the proof into `README.md` and
-`docs/SUBMISSION.md`, then re-upload the extended video to YouTube.
+The exact VPS-specific fixes are recorded in §16.2–16.4: symlink the missing
+`ssh-ident` path, restore `ifs.bin` from the QSTI archive after a failed
+rebuild, install bridge/libvirt/arp/binutils, clear stale graphics options,
+and drive the target over the serial console when SSH key auth is unavailable.
+Upload `evidence/chronoscope-final.mp4` to YouTube and paste the URL into
+`docs/SUBMISSION.md`; see `evidence/FINAL_VIDEO_TRANSCRIPT.txt`.

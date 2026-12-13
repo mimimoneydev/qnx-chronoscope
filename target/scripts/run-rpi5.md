@@ -93,9 +93,11 @@ illustrative.
 | Step | Where verified |
 | --- | --- |
 | Host-side model, audit, autopilot, importers | macOS / Linux / Windows, `python3 -m chronoscope verify` |
-| C sources compile-clean under QNX `qcc` | **requires QNX SDP 8.0** (not available in the development environment) |
-| Demo runs on QNX 8.0 target / Pi 5 | **requires QNX Everywhere hardware or VM** |
+| C sources compile-clean under QNX `qcc` | **Verified** on x86_64 Ubuntu with SDP 8.0; see `evidence/10-qcc-build.txt` |
+| Demo runs on QNX 8.0 target / Pi 5 | **Verified on QEMU x86_64**, not on Pi 5; see `evidence/qnx-boot.log` and `evidence/qnx-demo-output.txt` |
 
-The C sources are written against the QNX SDP 8.0 API and must be compiled
-with `qcc` on a QNX host. No claim of on-target execution is made in the
-submission unless these steps have been performed and their output included.
+The C sources are written against the QNX SDP 8.0 API and were compiled with
+`qcc` on x86_64 Ubuntu. The compiled demo ran on QNX 8.0.0 under QEMU; genuine
+`slog2info` and `pidin` captures are in `evidence/`. A Raspberry Pi 5 run has
+not been performed, and no measured WCET drift is claimed without a clean
+`traceprinter` capture.

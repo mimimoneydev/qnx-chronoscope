@@ -14,6 +14,12 @@
 > diagnosing and fixing a priority inversion using the QNX Neutrino
 > scheduler's native message passing, then verifying the result
 > against real `traceprinter` / `slog2info` / `pidin` output.
+>
+> **Real target evidence is available in the repository:** SDP 8.0 build
+> logs, a QNX 8.0.0 QEMU boot log, genuine `slog2info`/`pidin` captures
+> from an x86_64 Ubuntu server and a final narrated video are in
+> [`evidence/`](../evidence/README.md). `evidence/SUMMARY.md` states
+> exactly what was captured; a clean `traceprinter` dump is still absent.
 
 ## What you will learn
 

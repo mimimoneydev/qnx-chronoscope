@@ -211,18 +211,19 @@ tests, CI, Pages — is already committed, public and verified.
 > `tracelogger`, `traceprinter`, `slogger2`/`slog2info`, `pidin`.
 >
 > Host verification (executed here): all 71 tests, all six models, trace
-> round-trip, HTML reports and buildfile lint. The target C sources require the
-> QNX SDP 8.0 toolchain to compile and a QNX 8.0 target to capture live traces;
-> `target/README.md` states this honestly rather than claiming on-target
-> execution without artifacts.
+> round-trip, HTML reports and buildfile lint. The target C was subsequently
+> compiled with real SDP 8.0 `qcc`/`mkifs`, and QNX 8.0.0 was booted under QEMU
+> on x86_64 Ubuntu; genuine `slog2info` and `pidin` captures are in `evidence/`.
+> `target/README.md` and `evidence/SUMMARY.md` state exactly what exists.
 >
 > **Scope note on reconciliation.** The sample artifacts in
 > `examples/traces/` are synthetic: they are `traceprinter`-shaped exports of
 > the Chronoscope simulation, produced so the importers and `reconcile` can be
 > tried offline. An `ALIGNED` result between those two files is a round-trip
-> check, not evidence that the scheduler model matches QNX 8.0. A real target
-> capture is required for that. `reconcile` now reports `NO COMPARABLE DATA`
-> instead of `ALIGNED` when no thread overlaps between model and trace.
+> check, not evidence that the scheduler model matches QNX 8.0. Genuine target
+> artifacts were imported from the VPS run, but the slog exposes no model job
+> segments, so `reconcile` reports `NO COMPARABLE DATA` rather than `ALIGNED`.
+> Measured WCET drift is still not claimed.
 
 ---
 
@@ -307,11 +308,12 @@ fits "Developer Tooling & Host Tools", and applies QNX 8.0 APIs/SDKs throughout.
   while **Best Codelab / Tutorial** is the stronger standalone teaching
   artifact. Both are ready.
 * **Tie-break rule:** ties are broken by the score in the *first* listed
-  criterion — **Technological Implementation**. This is our weakest criterion:
-  the host implementation is deep (12 Python modules, 915 lines of QNX-target
-  C, 71 tests, real QNX artifact parsers, a `qcc`/`mkifs` cross-build), but the
-  target C has not been compiled with SDP 8.0 and no on-target trace was
-  captured. §8 states this gap explicitly.
+  criterion — **Technological Implementation**. The host implementation is
+  deep (12 Python modules, 915 lines of QNX-target C, 71 tests, real QNX
+  artifact parsers, a `qcc`/`mkifs` cross-build, a real QNX 8.0 boot and
+  genuine `slog2info`/`pidin` captures). The remaining weakness is that no
+  clean `traceprinter` dump exists, so measured WCET drift is not claimed;
+  §8 states this gap explicitly.
 * **Stage One** is pass/fail ("reasonably fits the theme and reasonably applies
   the required APIs/SDKs"); **Stage Two** weights all four criteria equally.
 
@@ -326,12 +328,13 @@ fits "Developer Tooling & Host Tools", and applies QNX 8.0 APIs/SDKs throughout.
       Fallback codelab URL if Pages ever goes down:
       `https://github.com/mimimoneydev/qnx-chronoscope/blob/main/codelab/README.md`.
 - [x] GitHub Actions CI is green — run `42516376104`, 6/6 jobs pass (see §10).
-- [ ] Upload `demo/chronoscope-demo.mp4` to YouTube, set visibility **Public**,
-      add the title/description from `demo/VIDEO.md`, paste the URL into the
-      Devpost video field. **← only remaining blocker before submission**
-- [x] Video verified under 3 minutes: `00:02:14.63`, H.264 1920×1080 30 fps +
-      AAC, original narration, no third-party assets; slides 4 and 7 are
-      animated live-terminal segments built from captured CLI output (see §11).
+- [ ] Upload `evidence/chronoscope-final.mp4` to YouTube, set visibility
+      **Public**, add the title/description from `demo/VIDEO.md`, paste the URL
+      into the Devpost video field. **← only remaining blocker before submission**
+- [x] Video verified under 3 minutes: final cut `00:02:47.74` (original
+      `00:02:14.63` + 20 s real QNX target evidence + narrated outro), H.264
+      1920×1080 30 fps + AAC, original narration, no third-party assets;
+      full transcript in `evidence/FINAL_VIDEO_TRANSCRIPT.txt` (see §11).
 - [x] Re-ran `python3 -m chronoscope verify` and `python3 -m chronoscope demo`
       after publishing; 71/71 tests pass, zero regeneration drift (see §11).
 - [ ] Paste description, evidence, build/run blocks into Devpost (§2, §3, §4).
@@ -535,6 +538,12 @@ were altered:
    are renderings of captured host-side CLI output, not a QNX screen
    recording; `demo/VIDEO.md` says so explicitly. The "Grand Prize" pill was
    removed from the closing slide.
+4. **Real QNX 8.0 evidence added from an x86_64 Ubuntu VPS (13 Dec 2026).**
+   SDP 8.0 `qcc`/`mkifs` build logs, a real QEMU boot log, both compiled demo
+   runs on target, genuine `slog2info` and `pidin` captures, an import/reconcile
+   ledger and a final 167.74 s video with a narrated evidence outro were added
+   under `evidence/`. `evidence/SUMMARY.md` tracks what exists; a clean
+   `traceprinter` dump and measured WCET drift are still absent.
 
 ```
 $ python3 -m unittest discover -s tests

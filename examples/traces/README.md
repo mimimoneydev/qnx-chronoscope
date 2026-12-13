@@ -8,8 +8,12 @@
 > They exist so the importers and the model/target reconciliation loop can be
 > tried offline, in CI, with no QNX licence or hardware. A real capture is
 > obtained on a QNX 8.0 target with the commands in
-> [`target/README.md`](../../target/README.md). No claim of on-target
-> execution is made — see the verified-vs-requires-hardware table there.
+> [`target/README.md`](../../target/README.md).
+>
+> Genuine QNX 8.0 target captures from an x86_64 Ubuntu server now live in
+> [`evidence/`](../../evidence/README.md): real `slog2info` and `pidin` output,
+> a boot log and the compiled demo's target stdout. Do not mix these with the
+> synthetic samples above. See `evidence/SUMMARY.md` for exact status.
 >
 > Consequently `reconcile simulated-trace.json traceprinter.txt` here is a
 > **round-trip check of the file formats**, not a measurement of how closely

@@ -15,7 +15,7 @@ of the model lie.
 | **Discrete-event simulation, not emulation** | The goal is to explore *configuration* (priorities, policies, channel flags, partitions, CPU count) deterministically and cheaply — 18 counterfactual runs in a few tens of milliseconds on a laptop. A cycle-accurate `procnto` emulator would be slower, less portable and would still not replace target measurement. |
 | **No LLM in the analysis path** | A safety argument needs a reproducible answer. Median/MAD z-scores, CUSUM and EWMA are O(n), deterministic and auditable. The "AI creativity" is in the counterfactual configuration search, not in a chatbot suggesting priorities. |
 | **Self-contained offline HTML** | Reports are opened in reviews, air-gapped networks and build containers. No CDN, fonts, JS libraries or external URLs. |
-| **QNX target code ships even though it can't be compiled here** | The rules require the repository to show the project genuinely builds for QNX 8.0. The `qcc` Makefile, `mkifs` buildfile and QNX-only C APIs are that evidence; `target/README.md` is explicit about what was and wasn't executed. |
+| **QNX target code is compiled and booted on real SDP 8.0** | The `qcc` Makefile and `mkifs` buildfile were exercised on x86_64 Ubuntu with SDP 8.0; QNX 8.0.0 booted under QEMU and the compiled demo ran on target. `evidence/10-qcc-build.txt`, `qnx-boot.log`, `chronoscope.slog` and `pidin.txt` are the proof; `target/README.md` and `evidence/SUMMARY.md` state exactly what exists. |
 | **Honest scope statements everywhere** | Reports and docs say "engineering evidence, not a certification artifact". A fabricated on-target trace would be a much worse outcome than an acknowledged limitation. |
 | **Autopilot proof is model-scoped** | The `autopilot.proof` claim, the HTML proof section and the docs all state that a "verified fix" was verified by counterfactual re-simulation against Chronoscope's Neutrino scheduler model, not against `procnto`. `examples/traces/` is a `traceprinter`-shaped export of the simulation, so `reconcile` on those files tests round-trip format fidelity, not model accuracy. `reconcile` refuses to report `ALIGNED` when the model and trace share no threads. |
 
@@ -242,9 +242,11 @@ the nested run instead of recursing forever.
 * The simulator models documented QNX semantics at the scheduling-decision
   level; cache effects, interrupt jitter and `procnto` implementation details
   are out of scope. **Absolute WCET must be measured on the target.**
-* QNX target C sources need QNX SDP 8.0 (`qcc`) and a QNX 8.0 target;
-  `target/README.md` documents the exact commands and the
-  verified-vs-requires-hardware status.
+* QNX target C sources were compiled with SDP 8.0 (`qcc`/`mkifs`) and executed
+  on QNX 8.0.0 under QEMU; genuine `slog2info`/`pidin` captures are in
+  `evidence/`. `target/README.md` documents the exact commands and
+  `evidence/SUMMARY.md` the captured-vs-still-missing status (notably, no clean
+  `traceprinter` dump and no measured WCET drift).
 * Reports are engineering evidence, not certification artifacts.
 * Natural extensions: import `*.kev` binary directly, add a `slog2` streaming
   watch mode, add rate-monotonic/deadline-monotonic priority assignment as

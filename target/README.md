@@ -99,15 +99,18 @@ python3 -m chronoscope reconcile demo/brake-by-wire.json \
 | --- | --- |
 | Host Python tool (simulate / audit / fix / import / report / verify) | Verified on macOS with Python 3.13; `python3 -m chronoscope verify` |
 | Buildfile determinism checks | Verified by `chronoscope inspect` (host-side, no SDP needed) |
-| C sources compile with `qcc` | **Requires QNX SDP 8.0** — not compiled in the development environment |
-| Demo executes on a QNX 8.0 target | **Requires QNX Everywhere VM / Raspberry Pi 5** |
-| Real `traceprinter` capture imported and reconciled | Requires a target run; the importer is verified against a `traceprinter`-compatible export |
+| C sources compile with `qcc` | **Verified**: real SDP 8.0 `qcc -Vgcc_ntox86_64` + `mkifs` on x86_64 Ubuntu (`evidence/10-qcc-build.txt`) |
+| Demo executes on a QNX 8.0 target | **Verified**: QNX 8.0.0 booted under QEMU on x86_64 Ubuntu; compiled demo ran on target (`evidence/qnx-boot.log`, `evidence/qnx-demo-output.txt`) |
+| Real `slog2info` / `pidin` captures imported | **Verified**: genuine target logs in `evidence/chronoscope.slog`, `evidence/pidin.txt`, imported by `capture_evidence.sh` |
+| Real `traceprinter` capture reconciled | Still open: no clean `traceprinter` dump; `evidence/reconcile.json` honestly reports `NO COMPARABLE DATA` |
 
-This distinction is stated deliberately: the submission does not claim
-on-target execution unless the captured artifacts are actually included.
+This distinction is stated deliberately: the submission claims on-target
+execution only because the captured artifacts above are included.
 
-For the same reason, the host-side "verified fix" is verified by counterfactual
-re-simulation on the modelled Neutrino 8.0 scheduler, not by measurement on a
-QNX target, and the shipped `examples/traces/` samples are synthetic. A real
-`traceprinter` capture from these commands, fed to `chronoscope reconcile`,
-is what would turn model verification into empirical calibration.
+The host-side "verified fix" is verified by counterfactual re-simulation on the
+modelled Neutrino 8.0 scheduler, not by measurement of WCET on a QNX target.
+The shipped `examples/traces/` samples remain synthetic. Genuine `slog2info`
+and `pidin` captures prove target execution and show priority-boost events,
+but they do not expose model job segments, so `chronoscope reconcile` reports
+`NO COMPARABLE DATA`. A clean `traceprinter` capture is what would turn model
+verification into empirical calibration.
