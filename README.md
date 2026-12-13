@@ -16,7 +16,7 @@
 **Repository:** <https://github.com/mimimoneydev/qnx-chronoscope>
 **Codelab:** <https://mimimoneydev.github.io/qnx-chronoscope/>
 **Landing page:** <https://mimimoneydev.github.io/qnx-chronoscope/landing.html>
-**Demo video:** [`evidence/chronoscope-final.mp4`](evidence/chronoscope-final.mp4) (00:02:47.74, under the 3-minute limit) · transcript [`evidence/FINAL_VIDEO_TRANSCRIPT.txt`](evidence/FINAL_VIDEO_TRANSCRIPT.txt) · upload pack [`demo/VIDEO.md`](demo/VIDEO.md) · public YouTube link goes in [`docs/SUBMISSION.md`](docs/SUBMISSION.md) after upload
+**Demo video:** [YouTube — QNX 8.0 Chronoscope](https://www.youtube.com/watch?v=TApoF32CNp8) (00:02:47.74, under the 3-minute limit) · local MP4 [`evidence/chronoscope-final.mp4`](evidence/chronoscope-final.mp4) · transcript [`evidence/FINAL_VIDEO_TRANSCRIPT.txt`](evidence/FINAL_VIDEO_TRANSCRIPT.txt) · upload pack [`demo/VIDEO.md`](demo/VIDEO.md)
 **CI:** [`.github/workflows/ci.yml`](.github/workflows/ci.yml) — 3 OSes × Python 3.11–3.13, strict determinism gate, importers, reconciliation and generated-artifact reproducibility
 
 ---

@@ -341,9 +341,9 @@ Or copy back to the Mac and push from there:
 rsync -avz ~/qnx-chronoscope/evidence/ USER@MAC:"/Users/mike/Desktop/Hackathons/Codegeist 2026/code/qnx-chronoscope/evidence/"
 ```
 
-Upload `evidence/chronoscope-demo-qnx.mp4` to **YouTube as Public** and paste
-the link into the Devpost video field. This remains the only hard submission
-blocker alongside pressing Submit.
+The YouTube upload is complete: https://www.youtube.com/watch?v=TApoF32CNp8
+(public, playable). Paste this URL into the Devpost video field; pressing Submit
+is now the only hard submission blocker.
 
 ---
 
@@ -371,10 +371,10 @@ The Devpost deadline is **15 December 2026, 2:00 pm ET = 10:00 pm EAT
 SDP download) ≈ 1–2 h; Stage 3–4 ≈ 15 min; Stage 5–6 ≈ 1–3 h (the QEMU
 image is the slow part); Stage 7–9 ≈ 30 min.
 
-**Do the YouTube upload and the Devpost form before starting this runbook.**
-A submitted entry with the current evidence can win; an unsubmitted entry with
-perfect QNX footage wins nothing. Treat everything in this document as upside
-that closes the tie-break criterion, not as a submission requirement.
+**The YouTube upload is complete; press Submit on Devpost before starting this
+runbook.** A submitted entry with the current evidence can win; an unsubmitted
+entry with perfect QNX footage wins nothing. Treat everything in this document
+as upside that closes the tie-break criterion, not as a submission requirement.
 
 ---
 
@@ -582,5 +582,6 @@ The exact VPS-specific fixes are recorded in §16.2–16.4: symlink the missing
 `ssh-ident` path, restore `ifs.bin` from the QSTI archive after a failed
 rebuild, install bridge/libvirt/arp/binutils, clear stale graphics options,
 and drive the target over the serial console when SSH key auth is unavailable.
-Upload `evidence/chronoscope-final.mp4` to YouTube and paste the URL into
-`docs/SUBMISSION.md`; see `evidence/FINAL_VIDEO_TRANSCRIPT.txt`.
+The final upload is public at https://www.youtube.com/watch?v=TApoF32CNp8;
+the URL is recorded in `README.md`, `docs/SUBMISSION.md` and `demo/VIDEO.md`.
+See `evidence/FINAL_VIDEO_TRANSCRIPT.txt` for the full transcript.

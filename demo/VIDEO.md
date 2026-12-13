@@ -9,6 +9,9 @@
 target evidence clip and a narrated evidence outro. Full text:
 [`evidence/FINAL_VIDEO_TRANSCRIPT.txt`](../evidence/FINAL_VIDEO_TRANSCRIPT.txt).
 
+**Published video:** https://www.youtube.com/watch?v=TApoF32CNp8 — public,
+verified playable, and the URL to paste into the Devpost video field.
+
 **YouTube thumbnail:** `docs/assets/chronoscope-youtube-thumbnail.png`
 (1280×720, 16:9). Use it when publishing the video; the artwork uses the
 project logo's blue/cyan/gold identity and contains no third-party marks.
@@ -34,13 +37,14 @@ to run it.
 
 ---
 
-## YouTube upload (the one manual step)
+## YouTube upload — completed
 
-1. Upload `demo/chronoscope-demo.mp4` to YouTube, visibility **Public**.
-2. Use the title and description below.
-3. Paste the public URL into the Devpost **video** field and into
-   `docs/SUBMISSION.md` / `README.md` where the placeholder appears.
-4. Confirm the video is under 3 minutes and plays with audio.
+1. Published `evidence/chronoscope-final.mp4` to YouTube as **Public**.
+2. Public URL: https://www.youtube.com/watch?v=TApoF32CNp8
+3. Paste that URL into the Devpost **video** field.
+4. Verified: `playabilityStatus: OK`, duration under 3 minutes, audio present.
+
+The title and description used for the upload are retained below for reference.
 
 ### Title (≤ 100 characters)
 
@@ -145,7 +149,7 @@ evidence clip and a narrated outro that explicitly names `qnx-boot.log`,
 | Rule | Status |
 | --- | --- |
 | Less than 3 minutes | PASS — duration printed by `build_video.py` and verifiable with `ffprobe` |
-| Publicly visible on YouTube | **ACTION REQUIRED** — upload with the title/description above |
+| Publicly visible on YouTube | **PASS** — https://www.youtube.com/watch?v=TApoF32CNp8 (public, playable) |
 | Shows the project functioning | PASS — two animated live-terminal segments built from captured CLI output, plus real rendered reports |
 | Functioning on the device for which it was built | PASS — the host tool runs on macOS (the eligible host-based path); the QNX 8.0 target layer is shown as source, buildfile and build commands. The animated terminals are renderings of captured host CLI output, not a QNX screen capture |
 | No third-party trademarks / copyrighted music | PASS — original slides, original narration, plain-text platform references only |

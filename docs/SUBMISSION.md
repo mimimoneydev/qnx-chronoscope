@@ -43,8 +43,8 @@ is no pre-existing repository, fork or upstream project.
 | 9 | "The repository must show that the project genuinely builds for or runs on QNX 8.0, not merely that QNX 8.0 is named in the README" | `target/Makefile`, `common.mk`, `images/chronoscope.build`, QNX-only C APIs, `scripts/build-target.sh`, `traceprinter` importer | PASS |
 | 10 | "Include build and run instructions specifying the QNX version, the target (hardware or QEMU), and the toolchain used" | `README.md > Build & run instructions`; block below | PASS |
 | 11 | "Include a text description that should explain the features and functionality" | Block below | PASS |
-| 12 | "Include a demonstration video… less than three (3) minutes… footage that shows the Project functioning on the device for which it was built" | `demo/chronoscope-demo.mp4` (< 3 min) showing the host tool on macOS plus the QNX 8.0 target-side workflow | PASS (file) |
-| 13 | Video "must be uploaded to and made publicly visible on YouTube and a link… provided on the submission form" | **MANUAL:** upload `demo/chronoscope-demo.mp4`, paste the URL | ACTION REQUIRED |
+| 12 | "Include a demonstration video… less than three (3) minutes… footage that shows the Project functioning on the device for which it was built" | `evidence/chronoscope-final.mp4` (2:47.74) showing the host tool and the QNX 8.0 target-side workflow | PASS (file) |
+| 13 | Video "must be uploaded to and made publicly visible on YouTube and a link… provided on the submission form" | Public video: https://www.youtube.com/watch?v=TApoF32CNp8 | PASS — uploaded 13 Dec 2026 |
 | 14 | Video "must not include third party trademarks, or copyrighted music" | Original slides, original narration, no third-party assets; QNX wordmark only as plain text reference | PASS |
 | 15 | "Provide the URL of your codelab or tutorial in the designated field" | `https://mimimoneydev.github.io/qnx-chronoscope/` (source `codelab/README.md`, generator `codelab/build.py`) | PASS — Pages built, HTTP 200 verified 8 Nov 2026 |
 | 16 | Codelab "authored during the Submission Period that teaches the reader how to perform a task on or for QNX 8.0" | 11-step codelab, ~40 min, header states November 2026; teaches QNX 8.0 priority inversion diagnosis, `tracelogger` capture, `mkifs` configuration | PASS |
@@ -70,10 +70,11 @@ full 11-step codelab, and GitHub Actions CI is green across all six jobs
 (Python 3.11/3.12/3.13 on Linux, 3.13 on macOS and Windows, plus the
 generated-artifact determinism gate).
 
-**Two human-account steps remain (cannot be automated here):** (1) upload
-`demo/chronoscope-demo.mp4` to a public YouTube link, (2) fill in and press
-*Submit* on Devpost. Everything else — code, docs, codelab, video, reports,
-tests, CI, Pages — is already committed, public and verified.
+**One human-account step remains (cannot be automated here):** fill in and
+press *Submit* on Devpost, using the public video URL
+https://www.youtube.com/watch?v=TApoF32CNp8. Everything else — code, docs,
+codelab, video, reports, tests, CI, Pages — is already committed, public and
+verified.
 
 ---
 
@@ -371,9 +372,9 @@ fits "Developer Tooling & Host Tools", and applies QNX 8.0 APIs/SDKs throughout.
       Fallback codelab URL if Pages ever goes down:
       `https://github.com/mimimoneydev/qnx-chronoscope/blob/main/codelab/README.md`.
 - [x] GitHub Actions CI is green — run `42516376104`, 6/6 jobs pass (see §10).
-- [ ] Upload `evidence/chronoscope-final.mp4` to YouTube, set visibility
-      **Public**, add the title/description from `demo/VIDEO.md`, paste the URL
-      into the Devpost video field. **← only remaining blocker before submission**
+- [x] Upload `evidence/chronoscope-final.mp4` to YouTube as **Public**:
+      https://www.youtube.com/watch?v=TApoF32CNp8 (verified `playabilityStatus: OK`).
+      Paste this URL into the Devpost video field.
 - [x] Video verified under 3 minutes: final cut `00:02:47.74` (original
       `00:02:14.63` + 20 s real QNX target evidence + narrated outro), H.264
       1920×1080 30 fps + AAC, original narration, no third-party assets;
@@ -412,9 +413,9 @@ fits "Developer Tooling & Host Tools", and applies QNX 8.0 APIs/SDKs throughout.
    `reconcile` on those files proves format fidelity, not model accuracy. This
    is stated in §3 and in `examples/traces/README.md`. Closing it requires a
    genuine `traceprinter` capture from a QNX 8.0 target (QEMU is sufficient).
-4. **Video hosting requires the entrant's YouTube account** — automation would
-   require OAuth credentials that are not available here. The MP4 is complete
-   and ready to upload.
+4. **Video hosting required the entrant's YouTube account** — now completed:
+   https://www.youtube.com/watch?v=TApoF32CNp8 is public and playable. Only the
+   Devpost form submission still requires the entrant's account.
 5. Devpost judging is discretionary. This document verifies *compliance with
    the requirements and alignment with the criteria*; it cannot guarantee a
    prize.
@@ -551,10 +552,11 @@ workflow-only fix — no project code changed.
 onto Node.js 24. These are upstream action-runtime deprecation notices, not
 failures; all six jobs still complete successfully.
 
-**Net status:** 28 of the 30 compliance-matrix rows are PASS with live evidence;
-row 13 (public YouTube link) and the Devpost form submission are the only
-remaining human-account actions. The repository, licence, codelab, CI, tests,
-reports and demo video are all complete, public and verified.
+**Net status:** all 30 compliance-matrix rows are PASS with live evidence. The
+public YouTube link is https://www.youtube.com/watch?v=TApoF32CNp8. Only the
+Devpost form submission remains as a human-account action. The repository,
+licence, codelab, CI, tests, reports and demo video are all complete, public
+and verified.
 
 ---
 
@@ -622,5 +624,6 @@ Duration: 00:02:14.63 (< 3 min), h264 1920x1080 30 fps, aac 44100 Hz mono
 
 **Unchanged:** the flagship result (18 configurations, 1 patch,
 57.0/100 → 100.0/100, 2 → 0 deadline misses, 12 → 0 inversions), public
-repo, MIT licence, live codelab and green CI. The two human-account steps —
-public YouTube upload and the Devpost form — remain the only blockers.
+repo, MIT licence, live codelab and green CI. The public YouTube upload is
+complete (https://www.youtube.com/watch?v=TApoF32CNp8); only the Devpost form
+submission remains.
