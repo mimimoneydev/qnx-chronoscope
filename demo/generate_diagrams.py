@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
-"""Generate polished Chronoscope system-architecture and data-flow GIFs.
+"""Generate direction-driven Chronoscope architecture and data-flow GIFs.
 
-The visual language follows the supplied reference diagrams: light grid,
-three-colour legend, rounded cards, progressive reveal, final green status bar.
-Only the Python standard library and Pillow are required to author the assets;
-the generated GIFs are committed, so end users do not need Pillow.
+The visual language follows the supplied Example.gif: white canvas, black
+directional arrows, small orange pill labels, restrained colour accents,
+compact cards and a quiet legend. The reveal is progressive but not flashy.
 """
 
 from __future__ import annotations
@@ -15,18 +14,21 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 S = 2
-W, H = 1400, 960
+W, H = 1600, 1100
 
-BG = "#FBFCFE"
-GRID = "#E7ECF2"
+BG = "#FFFFFF"
 INK = "#111827"
 MUTED = "#6B7280"
 ORANGE = "#E8751A"
-PURPLE = "#7C3AED"
-GREEN = "#15A34A"
+ORANGE_TEXT = "#7A3E00"
+PANEL = "#F8FAFC"
+SHADOW = "#E5E7EB"
+BORDER = "#D1D5DB"
+DASH = "#4B5563"
 BLUE = "#2563EB"
-BORDER = "#D8DEE8"
-WHITE = "#FFFFFF"
+PURPLE = "#7C3AED"
+TEAL = "#0F766E"
+GREEN = "#15803D"
 
 REG = "/System/Library/Fonts/Supplemental/Arial.ttf"
 BOLD = "/System/Library/Fonts/Supplemental/Arial Bold.ttf"
@@ -42,45 +44,36 @@ def p(v: float) -> int:
     return int(round(v * S))
 
 
-def rgb(hex_color: str) -> tuple[int, int, int]:
-    h = hex_color.lstrip("#")
-    return tuple(int(h[i : i + 2], 16) for i in (0, 2, 4))  # type: ignore[return-value]
-
-
 def base() -> tuple[Image.Image, ImageDraw.ImageDraw]:
+    return Image.new("RGB", (W * S, H * S), BG), ImageDraw.Draw(Image.new("RGB", (1, 1)))
+
+
+def new_canvas() -> tuple[Image.Image, ImageDraw.ImageDraw]:
     im = Image.new("RGB", (W * S, H * S), BG)
-    d = ImageDraw.Draw(im)
-    for x in range(0, W + 1, 40):
-        d.line([(p(x), 0), (p(x), p(H))], fill=GRID, width=S)
-    for y in range(0, H + 1, 40):
-        d.line([(0, p(y)), (p(W), p(y))], fill=GRID, width=S)
-    return im, d
+    return im, ImageDraw.Draw(im)
 
 
 def header(d: ImageDraw.ImageDraw, title: str, subtitle: str) -> None:
-    d.text((p(60), p(28)), title, font=f(46, True), fill=INK)
-    d.rounded_rectangle((p(60), p(88), p(500), p(97)), radius=p(4), fill=ORANGE)
-    d.text((p(60), p(110)), subtitle, font=f(19), fill=MUTED)
+    d.text((p(70), p(30)), title, font=f(56, True), fill=INK)
+    d.rounded_rectangle((p(70), p(104), p(700), p(116)), radius=p(5), fill=ORANGE)
+    d.text((p(70), p(130)), subtitle, font=f(20), fill=MUTED)
 
 
-def card(
-    d: ImageDraw.ImageDraw,
-    x: int,
-    y: int,
-    w: int,
-    h: int,
-    title: str,
-    fill: str,
-    border: str,
-) -> None:
+def panel(d: ImageDraw.ImageDraw, x: int, y: int, w: int, h: int, title: str) -> None:
+    d.rounded_rectangle(
+        (p(x + 5), p(y + 5), p(x + w + 5), p(y + h + 5)),
+        radius=p(14),
+        fill=SHADOW,
+    )
     d.rounded_rectangle(
         (p(x), p(y), p(x + w), p(y + h)),
-        radius=p(18),
-        fill=fill,
-        outline=border,
+        radius=p(14),
+        fill=PANEL,
+        outline=BORDER,
         width=2 * S,
     )
-    d.text((p(x + 20), p(y + 18)), title, font=f(18, True), fill=INK)
+    d.text((p(x + 22), p(y + 16)), title, font=f(19, True), fill=INK)
+    d.line([(p(x + 20), p(y + 52)), (p(x + w - 20), p(y + 52))], fill=BORDER, width=S)
 
 
 def node(
@@ -94,26 +87,46 @@ def node(
     sub: str,
     accent: str,
 ) -> None:
+    d.rounded_rectangle((p(x + 4), p(y + 4), p(x + w + 4), p(y + h + 4)), radius=p(10), fill=SHADOW)
     d.rounded_rectangle(
         (p(x), p(y), p(x + w), p(y + h)),
-        radius=p(11),
-        fill=WHITE,
+        radius=p(10),
+        fill=BG,
         outline=BORDER,
-        width=S,
+        width=2 * S,
     )
-    cx, cy = x + 25, y + h / 2
-    d.ellipse((p(cx - 13), p(cy - 13), p(cx + 13), p(cy + 13)), fill=accent)
-    bb = d.textbbox((0, 0), badge, font=f(12, True))
+    bx, by, bw, bh = x + 16, y + 18, 38, 38
+    d.rounded_rectangle((p(bx), p(by), p(bx + bw), p(by + bh)), radius=p(9), fill=accent)
+    bb = d.textbbox((0, 0), badge, font=f(16, True))
     tw, th = (bb[2] - bb[0]) / S, (bb[3] - bb[1]) / S
-    d.text((p(cx - tw / 2), p(cy - th / 2 - 1)), badge, font=f(12, True), fill=WHITE)
-    d.text((p(x + 48), p(y + 13)), label, font=f(16, True), fill=INK)
-    d.text((p(x + 48), p(y + 40)), sub, font=f(12), fill=MUTED)
+    d.text((p(bx + bw / 2 - tw / 2), p(by + bh / 2 - th / 2 - 1)), badge, font=f(16, True), fill=BG)
+    d.text((p(x + 68), p(y + 17)), label, font=f(17, True), fill=INK)
+    d.text((p(x + 68), p(y + 45)), sub, font=f(13), fill=MUTED)
+
+
+def _midpoint(pts: list[tuple[int, int]]) -> tuple[float, float]:
+    total = 0.0
+    lengths = []
+    for a, b in zip(pts, pts[1:]):
+        ln = math.hypot(b[0] - a[0], b[1] - a[1])
+        lengths.append(ln)
+        total += ln
+    if not lengths:
+        return pts[0]
+    target = total / 2
+    acc = 0.0
+    for (a, b), ln in zip(zip(pts, pts[1:]), lengths):
+        if acc + ln >= target and ln:
+            t = (target - acc) / ln
+            return (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
+        acc += ln
+    return pts[-1]
 
 
 def arrow(
     d: ImageDraw.ImageDraw,
     points: list[tuple[int, int]],
-    color: str,
+    color: str = INK,
     dashed: bool = False,
     width: int = 3,
     label: str | None = None,
@@ -124,12 +137,12 @@ def arrow(
         for a, b in zip(pts, pts[1:]):
             dx, dy = b[0] - a[0], b[1] - a[1]
             length = math.hypot(dx, dy)
-            if length == 0:
+            if not length:
                 continue
             ux, uy = dx / length, dy / length
             pos = 0.0
             while pos < length:
-                end = min(pos + 13 * S, length)
+                end = min(pos + 12 * S, length)
                 segments.append(
                     (
                         (int(a[0] + ux * pos), int(a[1] + uy * pos)),
@@ -143,59 +156,51 @@ def arrow(
     for a, b in segments:
         d.line([a, b], fill=color, width=width * S)
 
-    # Arrowhead at the final segment.
-    tail = pts[-2]
-    tip = pts[-1]
+    tail, tip = pts[-2], pts[-1]
     dx, dy = tip[0] - tail[0], tip[1] - tail[1]
     length = math.hypot(dx, dy)
     if length:
         ux, uy = dx / length, dy / length
         nx, ny = -uy, ux
-        size = 11 * S
+        size = 12 * S
         back = (tip[0] - ux * size, tip[1] - uy * size)
-        poly = [
-            tip,
-            (back[0] + nx * size * 0.55, back[1] + ny * size * 0.55),
-            (back[0] - nx * size * 0.55, back[1] - ny * size * 0.55),
-        ]
-        d.polygon(poly, fill=color)
+        d.polygon(
+            [
+                tip,
+                (back[0] + nx * size * 0.55, back[1] + ny * size * 0.55),
+                (back[0] - nx * size * 0.55, back[1] - ny * size * 0.55),
+            ],
+            fill=color,
+        )
 
     if label:
-        mx, my = pts[len(pts) // 2]
-        bb = d.textbbox((0, 0), label, font=f(11, True))
+        mx, my = _midpoint(pts)
+        bb = d.textbbox((0, 0), label, font=f(12, True))
         tw, th = bb[2] - bb[0], bb[3] - bb[1]
         d.rounded_rectangle(
-            (mx - tw / 2 - 8 * S, my - th / 2 - 5 * S, mx + tw / 2 + 8 * S, my + th / 2 + 5 * S),
-            radius=p(5),
-            fill=WHITE,
-            outline=BORDER,
-            width=S,
+            (mx - tw / 2 - 9 * S, my - th / 2 - 6 * S, mx + tw / 2 + 9 * S, my + th / 2 + 6 * S),
+            radius=p(6),
+            fill=ORANGE,
         )
-        d.text((mx - tw / 2, my - th / 2 - 1), label, font=f(11, True), fill=color)
+        d.text((mx - tw / 2, my - th / 2 - 1), label, font=f(12, True), fill=ORANGE_TEXT)
 
 
-def legend(d: ImageDraw.ImageDraw, items: list[tuple[str, str, bool]]) -> None:
-    x, y, w, h = 60, 885, 1280, 52
-    d.rounded_rectangle(
-        (p(x), p(y), p(x + w), p(y + h)),
-        radius=p(14),
-        fill=WHITE,
-        outline=BORDER,
-        width=S,
-    )
-    cursor = x + 24
-    for color, text, dashed in items:
-        d.ellipse((p(cursor), p(y + 21), p(cursor + 10), p(y + 31)), fill=color)
-        d.text((p(cursor + 18), p(y + 14)), text, font=f(15), fill=INK)
-        bb = d.textbbox((0, 0), text, font=f(15))
-        cursor += 38 + (bb[2] - bb[0]) / S
-        arrow(d, [(cursor, y + 26), (cursor + 70, y + 26)], color, dashed= dashed, width=3)
-        cursor += 108
-
-
-def status(d: ImageDraw.ImageDraw, text: str) -> None:
-    d.rounded_rectangle((p(60), p(838), p(900), p(872)), radius=p(16), fill=GREEN)
-    d.text((p(80), p(845)), text, font=f(15, True), fill=WHITE)
+def footer(d: ImageDraw.ImageDraw, chips: list[str]) -> None:
+    d.line([(p(60), p(900)), (p(1540), p(900))], fill=BORDER, width=S)
+    x = 60
+    for text in chips:
+        w = 330
+        d.rounded_rectangle((p(x), p(916), p(x + w), p(966)), radius=p(10), fill=PANEL, outline=BORDER, width=S)
+        d.text((p(x + 16), p(930)), text, font=f(15, True), fill=INK)
+        x += w + 20
+    y = 1010
+    arrow(d, [(70, y + 16), (160, y + 16)], INK, width=3)
+    d.text((p(172), p(y + 5)), "Command / build path", font=f(15), fill=INK)
+    arrow(d, [(470, y + 16), (560, y + 16)], DASH, dashed=True, width=3)
+    d.text((p(572), p(y + 5)), "Control / telemetry", font=f(15), fill=INK)
+    d.rounded_rectangle((p(900), p(y), p(986), p(y + 32)), radius=p(6), fill=ORANGE)
+    d.text((p(910), p(y + 6)), "artifact", font=f(13, True), fill=ORANGE_TEXT)
+    d.text((p(998), p(y + 5)), "Label on active edge", font=f(15), fill=INK)
 
 
 def save_gif(frames: list[Image.Image], path: Path, durations: list[int]) -> None:
@@ -209,7 +214,7 @@ def save_gif(frames: list[Image.Image], path: Path, durations: list[int]) -> Non
         optimize=True,
         disposal=2,
     )
-    print(f"wrote {path.name}  {len(frames)} frames  {path.stat().st_size:,} bytes")
+    print(f"wrote {path.name}  {path.stat().st_size:,} bytes")
 
 
 def finish(im: Image.Image) -> Image.Image:
@@ -219,24 +224,20 @@ def finish(im: Image.Image) -> Image.Image:
 ARCH_COLS = [
     (
         60,
-        "HOST WORKBENCH  ·  Python 3.11+",
-        "#F2F7FE",
-        "#BFD4F4",
+        "HOST WORKBENCH",
         [
             ("M", "TOML MODEL", "models/*.toml", BLUE),
             ("S", "SIMULATE", "Neutrino 8.0 scheduler", BLUE),
             ("A", "AUDIT", "deadlines · WCET · inversions", ORANGE),
             ("F", "AUTOPILOT", "18 counterfactual patches", ORANGE),
+            ("R", "REPORT", "standalone offline HTML", TEAL),
             ("I", "IMPORT", "traceprinter · slog2 · pidin", PURPLE),
-            ("R", "RECONCILE", "model vs target", PURPLE),
-            ("H", "REPORT", "standalone offline HTML", GREEN),
+            ("C", "RECONCILE", "model vs target comparison", PURPLE),
         ],
     ),
     (
-        500,
-        "QNX 8.0 TARGET LAYER  ·  real SDP build",
-        "#F7F4FE",
-        "#D6CCF7",
+        560,
+        "QNX 8.0 TARGET",
         [
             ("Q", "BUILD", "qcc -Vgcc_ntox86_64 + mkifs", PURPLE),
             ("D", "RESOURCE MGR", "/dev/chronoscope · io_devctl", PURPLE),
@@ -248,174 +249,188 @@ ARCH_COLS = [
         ],
     ),
     (
-        940,
-        "EVIDENCE & DELIVERY  ·  inspectable proof",
-        "#F1FAF5",
-        "#BFE6D0",
+        1060,
+        "EVIDENCE & DELIVERY",
         [
             ("1", "BUILD LOG", "10-qcc-build.txt", PURPLE),
             ("2", "BOOT LOG", "qnx-boot.log", PURPLE),
             ("3", "TARGET LOG", "chronoscope.slog", PURPLE),
             ("4", "SNAPSHOT", "pidin.txt", PURPLE),
-            ("5", "CI GATE", "71 tests · 3 OS matrix", GREEN),
+            ("5", "CI GATE", "71 tests · 3 OS matrix", TEAL),
             ("6", "FINAL VIDEO", "2:47.74 narrated cut", GREEN),
             ("7", "CODELAB", "11-step live tutorial", GREEN),
         ],
     ),
 ]
 
+ARCH_Y0 = 220
+ARCH_STEP = 86
+ARCH_H = 72
+
+
+def arch_node_y(i: int) -> int:
+    return ARCH_Y0 + i * ARCH_STEP
+
 
 def render_architecture(step: int) -> Image.Image:
-    im, d = base()
-    header(
-        d,
-        "CHRONOSCOPE — SYSTEM ARCHITECTURE",
-        "Host workbench → QNX 8.0 target → inspectable deterministic evidence",
-    )
-    for x, title, fill, border, nodes in ARCH_COLS:
-        card(d, x, 155, 400, 665, title, fill, border)
-        reveal = {
-            0: 0,
-            1: 4 if x == 60 else (2 if x == 500 else 0),
-            2: 7 if x == 60 else (4 if x == 500 else 0),
-            3: 7 if x == 60 else 7,
-            4: 7,
-            5: 7,
-            6: 7,
-            7: 7,
-        }[step]
+    im, d = new_canvas()
+    header(d, "Chronoscope — System Architecture", "Host workbench → QNX 8.0 target → inspectable deterministic evidence")
+    for x, title, nodes in ARCH_COLS:
+        panel(d, x, 170, 440, 700, title)
+        reveal = [0, 4, 7, 7, 7, 7, 7][step]
         for i, (badge, label, sub, accent) in enumerate(nodes[:reveal]):
-            node(d, x + 18, 205 + i * 85, 364, 72, badge, label, sub, accent)
+            node(d, x + 16, arch_node_y(i), 408, ARCH_H, badge, label, sub, accent)
 
     if step >= 3:
-        for a, b in [(0, 1), (1, 2), (2, 3), (3, 6)]:
-            y1 = 205 + a * 85 + 72
-            y2 = 205 + b * 85
-            arrow(d, [(242, y1 + 3), (242, y2 - 3)], ORANGE, width=3)
-    if step >= 4:
+        for a, b, label in [(0, 1, "TOML"), (1, 2, "trace"), (2, 3, "findings"), (3, 4, "verified fix")]:
+            arrow(d, [(280, arch_node_y(a) + ARCH_H + 2), (280, arch_node_y(b) - 3)], label=label)
         arrow(
             d,
-            [(882, 241), (910, 241), (910, 751), (882, 751)],
-            ORANGE,
-            label="build → boot → run",
+            [(280, arch_node_y(5) + ARCH_H + 2), (280, arch_node_y(6) - 3)],
+            DASH,
+            dashed=True,
+            label="compare",
+        )
+    if step >= 4:
+        arrow(d, [(780, arch_node_y(0) + 36), (1076, arch_node_y(0) + 36)], label="build log")
+        arrow(
+            d,
+            [(968, arch_node_y(6) + 36), (1020, arch_node_y(6) + 36), (1020, arch_node_y(1) + 36), (1076, arch_node_y(1) + 36)],
+            label="boot log",
+        )
+        arrow(
+            d,
+            [(968, arch_node_y(4) + 36), (1020, arch_node_y(4) + 36), (1020, arch_node_y(2) + 36), (1076, arch_node_y(2) + 36)],
+            DASH,
+            dashed=True,
+        )
+        arrow(
+            d,
+            [(968, arch_node_y(5) + 36), (1020, arch_node_y(5) + 36), (1020, arch_node_y(3) + 36), (1076, arch_node_y(3) + 36)],
+            DASH,
+            dashed=True,
         )
     if step >= 5:
-        arrow(d, [(500, 581), (424, 581)], PURPLE, dashed=True, label="slog2 / pidin")
-        arrow(d, [(864, 241), (940, 241)], PURPLE, dashed=True, label="boot / build")
         arrow(
             d,
-            [(864, 751), (910, 751), (910, 411), (940, 411)],
-            PURPLE,
+            [
+                (560, arch_node_y(4) + 36),
+                (530, arch_node_y(4) + 36),
+                (530, arch_node_y(5) + 36),
+                (484, arch_node_y(5) + 36),
+            ],
+            DASH,
             dashed=True,
-            label="target proof",
+            label="slog / pidin",
         )
     if step >= 6:
         arrow(
             d,
-            [(424, 751), (440, 812), (920, 812), (920, 581), (940, 581)],
-            GREEN,
-            label="offline reports",
+            [(468, arch_node_y(4) + 36), (500, arch_node_y(4) + 36), (500, 882), (1080, 882), (1080, arch_node_y(4) + 36), (1076, arch_node_y(4) + 36)],
+            label="offline proof",
         )
-    legend(
-        d,
-        [
-            (ORANGE, "Control / build flow", False),
-            (PURPLE, "Target telemetry", True),
-            (GREEN, "Evidence / delivery", False),
-        ],
-    )
-    if step == 7:
-        status(d, "MODEL  →  SIMULATE  →  AUDIT  →  VERIFY  →  RECONCILE  →  OFFLINE PROOF")
+    footer(d, ["CLI COMMANDS", "QNX APIs & RTOS", "CAPTURED ARTIFACTS", "DELIVERY"])
     return finish(im)
 
 
 FLOW_NODES = [
-    (90, 205, "1", "INIT", "starter TOML", BLUE),
-    (340, 205, "2", "SIMULATE", "simulated.json", BLUE),
-    (590, 205, "3", "AUDIT", "verdict + findings", ORANGE),
-    (840, 205, "4", "FIX", "18 patches · 1 kept", ORANGE),
-    (1090, 205, "5", "REPORT", "offline HTML", GREEN),
-    (90, 395, "6", "ARTIFACTS", "qcc · boot · slog · pidin", PURPLE),
-    (340, 395, "7", "IMPORT", "trace.json", PURPLE),
-    (590, 395, "8", "RECONCILE", "NO COMPARABLE DATA", PURPLE),
-    (840, 395, "9", "INSPECT", "mkifs buildfile lint", PURPLE),
-    (1090, 395, "10", "VERIFY", "71 tests · 3 OS CI", GREEN),
-    (340, 585, "11", "DEMO", "all artifacts", GREEN),
-    (840, 585, "12", "LANDING", "codelab + proof GIF", GREEN),
+    ("MODEL PATH", [
+        ("1", "INIT", "starter TOML", BLUE),
+        ("2", "SIMULATE", "simulated.json", BLUE),
+        ("3", "AUDIT", "verdict + findings", ORANGE),
+        ("4", "FIX", "18 patches · 1 kept", ORANGE),
+        ("5", "REPORT", "offline HTML", TEAL),
+    ]),
+    ("QNX TARGET PATH", [
+        ("6", "BUILD", "qcc + mkifs", PURPLE),
+        ("7", "BOOT", "QEMU x86_64", PURPLE),
+        ("8", "SLOGGER2", "slog2f events", PURPLE),
+        ("9", "IMPORT", "trace.json", PURPLE),
+        ("10", "RECONCILE", "NO COMPARABLE DATA", PURPLE),
+    ]),
+    ("VERIFICATION & DELIVERY", [
+        ("11", "INSPECT", "mkifs lint", TEAL),
+        ("12", "VERIFY", "71 tests · 3 OS", TEAL),
+        ("13", "DEMO", "all artifacts", TEAL),
+        ("14", "VIDEO", "2:47.74 cut", GREEN),
+        ("15", "CODELAB", "live tutorial", GREEN),
+    ]),
 ]
+
+FLOW_X = [95, 377, 659, 941, 1223]
+FLOW_Y = [260, 450, 640]
+FLOW_W = 250
+FLOW_H = 88
 
 
 def render_flow(step: int) -> Image.Image:
-    im, d = base()
-    header(
-        d,
-        "CHRONOSCOPE — LOCAL RUN & DATA FLOW",
-        "From a clean checkout to a reproducible offline determinism proof",
-    )
-    card(d, 60, 155, 1280, 665, "LOCAL DETERMINISM & EVIDENCE PATH", "#F8FAFD", "#CBD5E5")
+    im, d = new_canvas()
+    header(d, "Chronoscope — Local Run & Data Flow", "From a clean checkout to a reproducible offline determinism proof")
+    panel(d, 60, 170, 1480, 700, "LOCAL DETERMINISM & EVIDENCE PATH")
 
-    reveal_by_step = {
-        0: 0,
-        1: 2,
-        2: 3,
-        3: 4,
-        4: 5,
-        5: 5,
-        6: 9,
-        7: 12,
-        8: 12,
-        9: 12,
-    }
-    for i, (x, y, badge, label, sub, accent) in enumerate(FLOW_NODES[: reveal_by_step[step]]):
-        node(d, x, y, 220, 86, badge, label, sub, accent)
+    row_reveal = [0, 1, 1, 2, 3, 3, 3, 3][step]
+    for r, (row_title, nodes) in enumerate(FLOW_NODES):
+        d.text((p(95), p(FLOW_Y[r] - 30)), row_title, font=f(15, True), fill=MUTED)
+        if row_reveal > r:
+            for i, (badge, label, sub, accent) in enumerate(nodes):
+                node(d, FLOW_X[i], FLOW_Y[r], FLOW_W, FLOW_H, badge, label, sub, accent)
 
     if step >= 2:
-        for a, b in [(0, 1), (1, 2)]:
-            arrow(d, [(FLOW_NODES[a][0] + 224, 248), (FLOW_NODES[b][0] - 4, 248)], ORANGE)
+        for i in range(4):
+            arrow(
+                d,
+                [(FLOW_X[i] + FLOW_W + 4, FLOW_Y[0] + 44), (FLOW_X[i + 1] - 4, FLOW_Y[0] + 44)],
+                label=["TOML", "trace", "findings", "patch"][i],
+            )
     if step >= 3:
-        arrow(d, [(810 + 4, 248), (840 - 4, 248)], ORANGE)
+        for i in range(4):
+            arrow(
+                d,
+                [(FLOW_X[i] + FLOW_W + 4, FLOW_Y[1] + 44), (FLOW_X[i + 1] - 4, FLOW_Y[1] + 44)],
+                DASH,
+                dashed=True,
+                label=["qcc", "boot", "slog2", "import"][i],
+            )
     if step >= 4:
-        arrow(d, [(1060 + 4, 248), (1090 - 4, 248)], ORANGE)
-    if step >= 6:
-        for a, b in [(5, 6), (6, 7), (7, 8), (8, 9)]:
-            arrow(d, [(FLOW_NODES[a][0] + 224, 438), (FLOW_NODES[b][0] - 4, 438)], PURPLE, dashed=True)
-        arrow(d, [(1090 + 110, 481), (1090 + 110, 585)], GREEN, label="verified")
-    if step >= 7:
-        arrow(d, [(340 + 224, 628), (840 - 4, 628)], GREEN)
-        arrow(d, [(840 + 110, 481), (840 + 110, 585)], GREEN)
-        arrow(d, [(1200, 481), (1200, 628), (1060, 628)], GREEN, label="verified")
+        for i in range(4):
+            arrow(
+                d,
+                [(FLOW_X[i] + FLOW_W + 4, FLOW_Y[2] + 44), (FLOW_X[i + 1] - 4, FLOW_Y[2] + 44)],
+                label=["lint", "tests", "demo", "proof"][i],
+            )
+    if step >= 5:
         arrow(
             d,
-            [(1200, 291), (1325, 291), (1325, 700), (950, 700), (950, 671)],
-            GREEN,
-            label="proof",
+            [(FLOW_X[4] + 125, FLOW_Y[1] - 3), (FLOW_X[4] + 125, FLOW_Y[0] + FLOW_H + 3)],
+            DASH,
+            dashed=True,
+            label="compare",
         )
-    legend(
-        d,
-        [
-            (ORANGE, "Model / command path", False),
-            (PURPLE, "Target artifact path", True),
-            (GREEN, "Verified evidence path", False),
-        ],
-    )
-    if step == 9:
-        status(d, "CLEAN CHECKOUT  →  71 TESTS  →  3-OS CI  →  DETERMINISTIC REGEN  →  OFFLINE PROOF")
+    if step >= 6:
+        arrow(
+            d,
+            [
+                (FLOW_X[3] + 125, FLOW_Y[2] - 3),
+                (1520, FLOW_Y[2] - 3),
+                (1520, FLOW_Y[0] + 44),
+                (FLOW_X[4] + FLOW_W + 3, FLOW_Y[0] + 44),
+            ],
+            label="verified proof",
+        )
+    footer(d, ["CLI COMMANDS", "QNX TARGET ARTIFACTS", "VERIFICATION", "DELIVERY"])
     return finish(im)
 
 
 def main() -> None:
-    arch_frames = [render_architecture(i) for i in range(8)]
     save_gif(
-        arch_frames,
+        [render_architecture(i) for i in range(7)],
         OUT / "system-architecture.gif",
-        [700] + [800] * 7,
+        [750] + [850] * 6,
     )
-
-    flow_frames = [render_flow(i) for i in range(10)]
     save_gif(
-        flow_frames,
+        [render_flow(i) for i in range(8)],
         OUT / "local-data-flow.gif",
-        [650] + [700] * 9,
+        [700] + [800] * 7,
     )
 
 
