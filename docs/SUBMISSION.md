@@ -175,6 +175,29 @@ tests, CI, Pages — is already committed, public and verified.
 > Codelab: https://mimimoneydev.github.io/qnx-chronoscope/
 > License: MIT
 
+If Devpost strips Markdown links, paste this plain-text version of the
+QNX-specific paragraph instead:
+
+```
+QNX-specific technologies - compiled, booted and observed on target. The QNX
+layer is not mock code. https://github.com/mimimoneydev/qnx-chronoscope/blob/main/evidence/10-qcc-build.txt
+records real SDP 8.0 qcc -Vgcc_ntox86_64 compilation of target/lib/chronoscope.c,
+target/demo/chronoscope_demo.c and target/resmgr/chronoscope_resmgr.c, plus mkifs
+construction of the bootable chronoscope-x86_64.ifs. The compiled resource manager
+attaches /dev/chronoscope with resmgr_attach() and io_devctl(); the demo uses
+ChannelCreate(), MsgSend()/MsgReceive()/MsgReply(),
+procmgr_ability(PROCMGR_AID_PRIORITY) and slog2f()/slog2_register(). QNX 8.0.0
+booted under QEMU on x86_64 Ubuntu with procnto-smp-instr:
+https://github.com/mimimoneydev/qnx-chronoscope/blob/main/evidence/qnx-boot.log
+Running the compiled demo on that target produced a genuine slog2info capture:
+https://github.com/mimimoneydev/qnx-chronoscope/blob/main/evidence/chronoscope.slog
+showing PRIORITY_BOOST brake_server 20 -> 50, and a real pidin thread snapshot:
+https://github.com/mimimoneydev/qnx-chronoscope/blob/main/evidence/pidin.txt
+These artifacts prove the QNX target code was built and executed. Measured WCET
+drift is not claimed: no clean traceprinter dump was captured, so reconcile
+reports NO COMPARABLE DATA.
+```
+
 ---
 
 ## 3. Evidence of QNX use (paste into the designated field / end of description)
