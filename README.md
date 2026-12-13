@@ -3,6 +3,8 @@
 > **Prove exactly when your code runs.**
 > A host-based determinism workbench for QNX Neutrino 8.0 real-time systems.
 
+![Chronoscope for QNX 8.0 logo](docs/assets/chronoscope-logo.png)
+
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![CI](https://github.com/mimimoneydev/qnx-chronoscope/actions/workflows/ci.yml/badge.svg)](https://github.com/mimimoneydev/qnx-chronoscope/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/Python-3.11%2B-blue)
