@@ -442,3 +442,127 @@ gh variable set QNX_INSTALLER_URL --body 'https://.../qnx-setup-lin.run'
    `myqnx@blackberry.com` — that is QNX's documented route for both problems.
 
 Then set the three secrets and dispatch the workflow exactly as in §15.
+
+---
+
+## 16. Cloud Ubuntu x86_64 server — close the boot / trace / video gap
+
+Yes: a cloud VM can produce the three things the current submission is missing.
+The compiled binaries already exist from §15, but a server gives you a real
+QNX 8.0 boot, genuine trace artifacts and target footage.
+
+### 16.1 What the server needs
+
+- **x86_64 Ubuntu 22.04 or 24.04** (not ARM — QNX SDP 8.0 does not support ARM
+  hosts).
+- **Nested virtualization**, so `/dev/kvm` exists inside the VM. AWS supports
+  this at no extra cost on Intel instance families such as `m7i`, `m7i-flex`,
+  `c7i` and `r7i`; enable **Advanced details → Nested virtualization → Enable**
+  when launching. GCP calls it "enable nested virtualization" on a VM. A plain
+  small VM without nested virtualization can still try QEMU TCG, but it will be
+  much slower.
+- ~30 GB disk, 4 GB+ RAM, SSH access.
+
+Check inside the VM:
+
+```sh
+uname -m                 # must print x86_64
+ls -l /dev/kvm           # must exist for the fast path
+grep -E '^(PRETTY_NAME|VERSION_ID)=' /etc/os-release
+df -h /                  # want >= 25 GB free
+```
+
+If `/dev/kvm` is missing on AWS: stop the instance, change CPU options, enable
+nested virtualization, start it again. On AWS you can confirm support with:
+
+```sh
+aws ec2 describe-instance-types \
+  --instance-types m7i.large \
+  --query "InstanceTypes[].ProcessorInfo.SupportedFeatures"
+```
+
+### 16.2 Headless server setup
+
+```sh
+# On the server
+sudo apt update
+sudo apt install -y git python3 python3-venv ffmpeg xvfb \
+  qemu-system-x86 qemu-utils x11-apps fonts-dejavu-core
+cd ~ && git clone https://github.com/mimimoneydev/qnx-chronoscope.git
+cd ~/qnx-chronoscope
+git log -1 --oneline
+bash linux/bootstrap.sh
+```
+
+Then install QNX SDP 8.0 manually (myQNX account + licence from §15.1), source
+`~/qnx800/qnxsdp-env.sh`, and run:
+
+```sh
+source ~/qnx800/qnxsdp-env.sh
+cd ~/qnx-chronoscope
+bash linux/capture_evidence.sh
+```
+
+This produces the same host logs and a real `qcc`/`mkifs` build locally.
+
+### 16.3 Boot QNX and capture the genuine artifacts
+
+Install the QSTI for QEMU image (QNX Software Center package
+`com.qnx.qnx800.quickstart.qemu`), then:
+
+```sh
+source ~/qnx800/qnxsdp-env.sh
+cd ~/qnx800/images/qemu
+./unpack_qemu_image.sh         # only if the archive is still packed
+cd qemu
+mkqnximage --run               # uses /dev/kvm when available
+```
+
+In the QNX target console, or over SSH to `mkqnximage --getip`, run the demo
+and capture the artifacts exactly as in Stage 5/6:
+
+```sh
+chronoscope_demo --fixed-priority --iterations 10
+chronoscope_demo --inherit       --iterations 10
+slog2info -b chronoscope > /tmp/chronoscope.slog
+tracelogger -d1 -f /tmp/chronoscope.kev -n 8 &
+# run demo, then:
+traceprinter -f /tmp/chronoscope.kev > /tmp/qnx-kernel-trace.txt
+pidin -F '%P %T %n %p %S' > /tmp/pidin.txt
+scp root@<QNX_IP>:/tmp/qnx-kernel-trace.txt ~/qnx-chronoscope/evidence/
+scp root@<QNX_IP>:/tmp/chronoscope.slog ~/qnx-chronoscope/evidence/
+scp root@<QNX_IP>:/tmp/pidin.txt ~/qnx-chronoscope/evidence/
+```
+
+Then re-run `bash linux/capture_evidence.sh` — it will import the real
+artifacts and write a measured `reconcile.json` instead of `NOT YET MEASURED`.
+
+### 16.4 Record target footage on a headless server
+
+Two honest options:
+
+1. **QEMU display via Xvfb** (best — actual QNX screen footage):
+
+   ```sh
+   cd ~/qnx-chronoscope
+   xvfb-run -s "-screen 0 1920x1080x24" bash linux/record_video.sh
+   ```
+
+2. **Serial console capture** (no desktop, still genuine): record the QNX
+   console with `script -q -c "..." evidence/qnx-serial.txt`, convert to a
+   terminal-style MP4 locally, and append it with `linux/record_video.sh
+   /path/to/clip.mp4`.
+
+Either way `record_video.sh` fails if the final video reaches 180 seconds.
+
+### 16.5 What this closes
+
+| Gap now | Cloud-server artifact |
+| --- | --- |
+| No booted QNX target | QEMU boot log / `qnx-boot.mp4` |
+| No genuine trace | `evidence/qnx-kernel-trace.txt`, `chronoscope.slog`, `pidin.txt` |
+| No measured drift | `evidence/reconcile.json` + `SUMMARY.md` verdict |
+| No target footage | `evidence/chronoscope-demo-qnx.mp4` |
+
+Once produced, follow Stages 8–9 to paste the proof into `README.md` and
+`docs/SUBMISSION.md`, then re-upload the extended video to YouTube.
