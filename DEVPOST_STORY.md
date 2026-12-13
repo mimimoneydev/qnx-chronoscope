@@ -156,23 +156,36 @@ for drift.
 
 ## What's next for QNX 8.0 Chronoscope
 
-First, close the remaining measurement gap. The target binaries compile with
-real SDP 8.0 and QNX 8.0.0 boots under QEMU with genuine `slog2info` and
-`pidin` output, but I still want a clean `traceprinter` dump so `reconcile` can
-publish measured model-vs-target drift instead of `NO COMPARABLE DATA`. After
-that, I'd like `reconcile` to calibrate WCET automatically from those traces
-so the model improves every time it runs on hardware.
+Near term, I want to close the measurement loop. QNX 8.0.0 already boots under
+QEMU and produces genuine `slog2info` and `pidin` evidence, but a clean
+`traceprinter` / `.kev` capture is still missing. The next build is a nightly
+CI job that boots the instrumented image, runs the compiled demo, captures
+kernel events, imports them and publishes a measured drift report. The result
+would be a committed `evidence/reconcile.json` with real WCET deltas instead
+of `NO COMPARABLE DATA`.
 
-Then: a CI job that boots a QNX image and runs the determinism gate on real
-traces; importers for the full binary trace format and Momentics / System
-Profiler exports; more QNX knobs such as partition budgets, sporadic
-replenishment and SMP migration; and a static-analysis bridge that drafts the
-TOML model from C sources and `.build` files.
+Next, I'll make the model easier to feed from real code. A source adapter would
+read C sources, `mkifs` buildfiles and Makefiles, then draft a TOML skeleton
+with threads, channels, priorities and deadlines. A VS Code extension could
+run `audit` and `fix` on save, underline risky `_NTO_CHF_FIXED_PRIORITY`
+channels or privileged calls, and apply a verified patch only after showing
+the score change.
 
-Longer term, multi-ECU message passing across nodes, an IDE plugin that flags
-deadline hazards inline, and an open corpus of reproducible QNX 8.0
-determinism defects. It's MIT licensed, and I'd like it to become a shared
-tool rather than a hackathon one-off.
+I'll also deepen scheduler fidelity: sporadic replenishment, adaptive
+partition budgets and critical threads, SMP migration costs, interrupt
+nesting and priority ceilings. Each new rule lands with a model-level test
+and a target capture that can falsify it.
+
+For deployment, I want a zero-install release bundle: a single static CLI, a
+downloadable evidence viewer, and an offline copy of the codelab. The GitHub
+Pages site will grow into a documentation hub with interactive examples and a
+gallery of reproducible timing defects.
+
+Longer term, I want a multi-node QNX determinism mode for distributed ECUs,
+importers for Momentics / System Profiler exports, and an open corpus of
+small, licence-clean QNX 8.0 timing defects. It's MIT licensed, and the goal
+is to turn Chronoscope from a hackathon tool into a shared way to review
+scheduling decisions.
 
 ---
 
