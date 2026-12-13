@@ -126,12 +126,31 @@ tests, CI, Pages — is already committed, public and verified.
 > `timer_create()`+`SIGEV_PULSE_INIT`, and an instrumented `mkifs` image with
 > `procnto-smp-instr -P 64` and `tracelogger`.
 >
+> **QNX-specific technologies — compiled, booted and observed on target.** The
+> QNX layer is not mock code. [`evidence/10-qcc-build.txt`](https://github.com/mimimoneydev/qnx-chronoscope/blob/main/evidence/10-qcc-build.txt)
+> records real SDP 8.0 `qcc -Vgcc_ntox86_64` compilation of
+> `target/lib/chronoscope.c`, `target/demo/chronoscope_demo.c` and
+> `target/resmgr/chronoscope_resmgr.c`, plus `mkifs` construction of the bootable
+> `chronoscope-x86_64.ifs`. The compiled resource manager attaches
+> `/dev/chronoscope` with `resmgr_attach()` and `io_devctl()`; the demo uses
+> `ChannelCreate()`, `MsgSend()`/`MsgReceive()`/`MsgReply()`,
+> `procmgr_ability(PROCMGR_AID_PRIORITY)` and `slog2f()`/`slog2_register()`.
+> QNX 8.0.0 then booted under QEMU on x86_64 Ubuntu with `procnto-smp-instr` —
+> see [`evidence/qnx-boot.log`](https://github.com/mimimoneydev/qnx-chronoscope/blob/main/evidence/qnx-boot.log).
+> Running the compiled demo on that target produced a genuine
+> [`evidence/chronoscope.slog`](https://github.com/mimimoneydev/qnx-chronoscope/blob/main/evidence/chronoscope.slog)
+> showing `PRIORITY_BOOST brake_server 20 -> 50` and a real
+> [`evidence/pidin.txt`](https://github.com/mimimoneydev/qnx-chronoscope/blob/main/evidence/pidin.txt)
+> thread/state snapshot. These artifacts prove the QNX target code was built
+> and executed. Measured WCET drift is **not** claimed: no clean `traceprinter`
+> dump was captured, so `reconcile` reports `NO COMPARABLE DATA`.
+>
 > **Product experience.** `chronoscope report` produces a single dependency-free
 > HTML file with an interactive per-thread timeline, deadline markers,
 > inversion shading, ISR stubs and the before/after proof. No CDN, no network,
 > no external URLs — it opens offline in a safety review or an air-gapped build
 > container. Markdown and JSON outputs feed CI (`--strict` is a pass/fail gate).
-> `python3 -m chronoscope verify` runs 69 self-verification tests.
+> `python3 -m chronoscope verify` runs 71 self-verification tests.
 >
 > Six scenarios ship in `models/`: brake-by-wire (automotive), infusion pump
 > (medical), adaptive partitioning, sporadic server, multicore SMP affinity,
@@ -146,10 +165,11 @@ tests, CI, Pages — is already committed, public and verified.
 >
 > **Scope of the "verified fix".** Candidate configurations are verified by
 > counterfactual re-simulation on Chronoscope's *model* of the Neutrino 8.0
-> scheduler, which makes the patch deterministic and explainable. This is not
-> a measurement of `procnto` on a QNX target. Calibrating the model against a
-> genuine `traceprinter` capture with `chronoscope reconcile` is a required
-> follow-up before any safety conclusion is drawn.
+> scheduler, which makes the patch deterministic and explainable. The target
+> logs above prove real QNX execution and show message-driven priority boosts,
+> but they are not a measurement of `procnto` WCET. Calibrating the model
+> against a genuine `traceprinter` capture with `chronoscope reconcile` is a
+> required follow-up before any safety conclusion is drawn.
 >
 > Repository: https://github.com/mimimoneydev/qnx-chronoscope
 > Codelab: https://mimimoneydev.github.io/qnx-chronoscope/
