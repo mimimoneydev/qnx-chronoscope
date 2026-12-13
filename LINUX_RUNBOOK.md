@@ -454,7 +454,11 @@ QNX 8.0 boot, genuine trace artifacts and target footage.
 ### 16.1 What the server needs
 
 - **x86_64 Ubuntu 22.04 or 24.04** (not ARM — QNX SDP 8.0 does not support ARM
-  hosts).
+  hosts). This explicitly rules out an `aarch64` Ubuntu guest in VirtualBox on
+  an Apple Silicon Mac: `uname -m` will print `aarch64` and the SDP installer
+  is not available for it. VirtualBox 7 on macOS/Arm can emulate *some* x86
+  guests as a slow Developer Preview, but that is not a practical path for
+  nested QEMU; use a real x86_64 cloud VM instead.
 - **Nested virtualization**, so `/dev/kvm` exists inside the VM. AWS supports
   this at no extra cost on Intel instance families such as `m7i`, `m7i-flex`,
   `c7i` and `r7i`; enable **Advanced details → Nested virtualization → Enable**
