@@ -1,0 +1,251 @@
+Dec 13 09:14:37.340             chronoscope.675866               events*     0  CHRONO 79560154 unnamed PROBE_INIT name=chronoscope_demo qnx=8.0 slog2=yes
+
+Dec 13 09:14:37.341             chronoscope.675866               events      0  CHRONO 79562019 pedal_sampler THREAD_REGISTER pedal_sampler prio=50
+
+Dec 13 09:14:37.341             chronoscope.675866               events      0  CHRONO 79562178 pedal_sampler DEMO_CONFIG fixed=1 period=2000 deadline=1200 client=50 server=20 logger=30
+
+Dec 13 09:14:37.343             chronoscope.675866               events      0  CHRONO 79563902 brake_server THREAD_REGISTER brake_server prio=20
+
+Dec 13 09:14:37.343             chronoscope.675866               events      0  CHRONO 79564104 diag_logger THREAD_REGISTER diag_logger prio=30
+
+Dec 13 09:14:37.343             chronoscope.675866               events      0  CHRONO 79564144 diag_logger DIAG_BURST compute=1800 us
+
+Dec 13 09:14:37.346             chronoscope.675866               events      0  CHRONO 79567490 pedal_sampler JOB_RELEASE pedal_cycle#0 deadline=79568577
+
+Dec 13 09:14:37.346             chronoscope.675866               events      0  CHRONO 79567810 pedal_sampler MSG_SEND channel=brake client_prio=50
+
+Dec 13 09:14:37.347             chronoscope.675866               events      0  CHRONO 79567971 brake_server MSG_RECEIVE channel=brake seq=0
+
+Dec 13 09:14:37.347             chronoscope.675866               events      0  CHRONO 79568676 brake_server MSG_REPLY channel=brake server_prio=20
+
+Dec 13 09:14:37.348             chronoscope.675866               events      0  CHRONO 79568889 pedal_sampler JOB_COMPLETE pedal_cycle#0 status=MISS response=1405
+
+Dec 13 09:14:37.348             chronoscope.675866               events      0  CHRONO 79568964 pedal_sampler JOB_RELEASE pedal_cycle#1 deadline=79570161
+
+Dec 13 09:14:37.348             chronoscope.675866               events      0  CHRONO 79569256 pedal_sampler MSG_SEND channel=brake client_prio=50
+
+Dec 13 09:14:37.348             chronoscope.675866               events      0  CHRONO 79569333 brake_server MSG_RECEIVE channel=brake seq=1
+
+Dec 13 09:14:37.348             chronoscope.675866               events      0  CHRONO 79569766 brake_server MSG_REPLY channel=brake server_prio=20
+
+Dec 13 09:14:37.349             chronoscope.675866               events      0  CHRONO 79569929 pedal_sampler JOB_COMPLETE pedal_cycle#1 status=OK response=945
+
+Dec 13 09:14:37.349             chronoscope.675866               events      0  CHRONO 79569963 pedal_sampler JOB_RELEASE pedal_cycle#2 deadline=79571160
+
+Dec 13 09:14:37.349             chronoscope.675866               events      0  CHRONO 79570177 pedal_sampler MSG_SEND channel=brake client_prio=50
+
+Dec 13 09:14:37.349             chronoscope.675866               events      0  CHRONO 79570216 brake_server MSG_RECEIVE channel=brake seq=2
+
+Dec 13 09:14:37.349             chronoscope.675866               events      0  CHRONO 79570661 brake_server MSG_REPLY channel=brake server_prio=20
+
+Dec 13 09:14:37.349             chronoscope.675866               events      0  CHRONO 79570798 pedal_sampler JOB_COMPLETE pedal_cycle#2 status=OK response=835
+
+Dec 13 09:14:37.350             chronoscope.675866               events      0  CHRONO 79571225 pedal_sampler JOB_RELEASE pedal_cycle#3 deadline=79572418
+
+Dec 13 09:14:37.350             chronoscope.675866               events      0  CHRONO 79571441 pedal_sampler MSG_SEND channel=brake client_prio=50
+
+Dec 13 09:14:37.350             chronoscope.675866               events      0  CHRONO 79571481 brake_server MSG_RECEIVE channel=brake seq=3
+
+Dec 13 09:14:37.351             chronoscope.675866               events      0  CHRONO 79571898 brake_server MSG_REPLY channel=brake server_prio=20
+
+Dec 13 09:14:37.351             chronoscope.675866               events      0  CHRONO 79572026 pedal_sampler JOB_COMPLETE pedal_cycle#3 status=OK response=801
+
+Dec 13 09:14:37.352             chronoscope.675866               events      0  CHRONO 79573597 pedal_sampler JOB_RELEASE pedal_cycle#4 deadline=79574755
+
+Dec 13 09:14:37.352             chronoscope.675866               events      0  CHRONO 79573857 pedal_sampler MSG_SEND channel=brake client_prio=50
+
+Dec 13 09:14:37.353             chronoscope.675866               events      0  CHRONO 79573954 brake_server MSG_RECEIVE channel=brake seq=4
+
+Dec 13 09:14:37.353             chronoscope.675866               events      0  CHRONO 79574412 brake_server MSG_REPLY channel=brake server_prio=20
+
+Dec 13 09:14:37.353             chronoscope.675866               events      0  CHRONO 79574588 pedal_sampler JOB_COMPLETE pedal_cycle#4 status=OK response=992
+
+Dec 13 09:14:37.354             chronoscope.675866               events      0  CHRONO 79575361 pedal_sampler JOB_RELEASE pedal_cycle#5 deadline=79576549
+
+Dec 13 09:14:37.354             chronoscope.675866               events      0  CHRONO 79575579 pedal_sampler MSG_SEND channel=brake client_prio=50
+
+Dec 13 09:14:37.354             chronoscope.675866               events      0  CHRONO 79575623 brake_server MSG_RECEIVE channel=brake seq=5
+
+Dec 13 09:14:37.355             chronoscope.675866               events      0  CHRONO 79576055 brake_server MSG_REPLY channel=brake server_prio=20
+
+Dec 13 09:14:37.355             chronoscope.675866               events      0  CHRONO 79576199 pedal_sampler JOB_COMPLETE pedal_cycle#5 status=OK response=839
+
+Dec 13 09:14:37.356             chronoscope.675866               events      0  CHRONO 79577319 pedal_sampler JOB_RELEASE pedal_cycle#6 deadline=79578509
+
+Dec 13 09:14:37.356             chronoscope.675866               events      0  CHRONO 79577542 pedal_sampler MSG_SEND channel=brake client_prio=50
+
+Dec 13 09:14:37.356             chronoscope.675866               events      0  CHRONO 79577587 brake_server MSG_RECEIVE channel=brake seq=6
+
+Dec 13 09:14:37.357             chronoscope.675866               events      0  CHRONO 79578015 brake_server MSG_REPLY channel=brake server_prio=20
+
+Dec 13 09:14:37.357             chronoscope.675866               events      0  CHRONO 79578159 pedal_sampler JOB_COMPLETE pedal_cycle#6 status=OK response=840
+
+Dec 13 09:14:37.358             chronoscope.675866               events      0  CHRONO 79579336 pedal_sampler JOB_RELEASE pedal_cycle#7 deadline=79580524
+
+Dec 13 09:14:37.358             chronoscope.675866               events      0  CHRONO 79579567 pedal_sampler MSG_SEND channel=brake client_prio=50
+
+Dec 13 09:14:37.358             chronoscope.675866               events      0  CHRONO 79579618 brake_server MSG_RECEIVE channel=brake seq=7
+
+Dec 13 09:14:37.359             chronoscope.675866               events      0  CHRONO 79580245 brake_server MSG_REPLY channel=brake server_prio=20
+
+Dec 13 09:14:37.359             chronoscope.675866               events      0  CHRONO 79580479 pedal_sampler JOB_COMPLETE pedal_cycle#7 status=OK response=1142
+
+Dec 13 09:14:37.360             chronoscope.675866               events      0  CHRONO 79581391 pedal_sampler JOB_RELEASE pedal_cycle#8 deadline=79582579
+
+Dec 13 09:14:37.360             chronoscope.675866               events      0  CHRONO 79581617 pedal_sampler MSG_SEND channel=brake client_prio=50
+
+Dec 13 09:14:37.360             chronoscope.675866               events      0  CHRONO 79581690 brake_server MSG_RECEIVE channel=brake seq=8
+
+Dec 13 09:14:37.361             chronoscope.675866               events      0  CHRONO 79582127 brake_server MSG_REPLY channel=brake server_prio=20
+
+Dec 13 09:14:37.361             chronoscope.675866               events      0  CHRONO 79582287 pedal_sampler JOB_COMPLETE pedal_cycle#8 status=OK response=895
+
+Dec 13 09:14:37.362             chronoscope.675866               events      0  CHRONO 79583542 pedal_sampler JOB_RELEASE pedal_cycle#9 deadline=79584727
+
+Dec 13 09:14:37.362             chronoscope.675866               events      0  CHRONO 79583768 pedal_sampler MSG_SEND channel=brake client_prio=50
+
+Dec 13 09:14:37.362             chronoscope.675866               events      0  CHRONO 79583826 brake_server MSG_RECEIVE channel=brake seq=9
+
+Dec 13 09:14:37.363             chronoscope.675866               events      0  CHRONO 79584289 brake_server MSG_REPLY channel=brake server_prio=20
+
+Dec 13 09:14:37.363             chronoscope.675866               events      0  CHRONO 79584443 pedal_sampler JOB_COMPLETE pedal_cycle#9 status=OK response=901
+
+Dec 13 09:14:37.371             chronoscope.675866               events      0  CHRONO 79592397 pedal_sampler DEMO_SUMMARY misses=2 worst_response=1543
+
+Dec 13 09:14:37.371             chronoscope.675866               events      0  CHRONO 79592590 pedal_sampler PROBE_SHUTDOWN events emitted
+
+Dec 13 09:14:37.499             chronoscope.684058               events*     0  CHRONO 79715952 unnamed PROBE_INIT name=chronoscope_demo qnx=8.0 slog2=yes
+
+Dec 13 09:14:37.499             chronoscope.684058               events      0  CHRONO 79720644 pedal_sampler THREAD_REGISTER pedal_sampler prio=50
+
+Dec 13 09:14:37.500             chronoscope.684058               events      0  CHRONO 79720945 pedal_sampler DEMO_CONFIG fixed=0 period=2000 deadline=1200 client=50 server=20 logger=30
+
+Dec 13 09:14:37.502             chronoscope.684058               events      0  CHRONO 79723692 brake_server THREAD_REGISTER brake_server prio=20
+
+Dec 13 09:14:37.503             chronoscope.684058               events      0  CHRONO 79723990 diag_logger THREAD_REGISTER diag_logger prio=30
+
+Dec 13 09:14:37.503             chronoscope.684058               events      0  CHRONO 79724132 diag_logger DIAG_BURST compute=1800 us
+
+Dec 13 09:14:37.507             chronoscope.684058               events      0  CHRONO 79728653 pedal_sampler JOB_RELEASE pedal_cycle#0 deadline=79729732
+
+Dec 13 09:14:37.508             chronoscope.684058               events      0  CHRONO 79728978 pedal_sampler MSG_SEND channel=brake client_prio=50
+
+Dec 13 09:14:37.508             chronoscope.684058               events      0  CHRONO 79729057 pedal_sampler PRIORITY_BOOST brake_server 20 -> 50
+
+Dec 13 09:14:37.508             chronoscope.684058               events      0  CHRONO 79729227 brake_server MSG_RECEIVE channel=brake seq=0
+
+Dec 13 09:14:37.508             chronoscope.684058               events      0  CHRONO 79729809 brake_server MSG_REPLY channel=brake server_prio=20
+
+Dec 13 09:14:37.509             chronoscope.684058               events      0  CHRONO 79730321 pedal_sampler JOB_COMPLETE pedal_cycle#0 status=MISS response=1642
+
+Dec 13 09:14:37.509             chronoscope.684058               events      0  CHRONO 79730457 pedal_sampler JOB_RELEASE pedal_cycle#1 deadline=79731648
+
+Dec 13 09:14:37.509             chronoscope.684058               events      0  CHRONO 79730695 pedal_sampler MSG_SEND channel=brake client_prio=50
+
+Dec 13 09:14:37.509             chronoscope.684058               events      0  CHRONO 79730710 pedal_sampler PRIORITY_BOOST brake_server 20 -> 50
+
+Dec 13 09:14:37.509             chronoscope.684058               events      0  CHRONO 79730751 brake_server MSG_RECEIVE channel=brake seq=1
+
+Dec 13 09:14:37.510             chronoscope.684058               events      0  CHRONO 79731183 brake_server MSG_REPLY channel=brake server_prio=20
+
+Dec 13 09:14:37.510             chronoscope.684058               events      0  CHRONO 79731396 pedal_sampler JOB_COMPLETE pedal_cycle#1 status=OK response=874
+
+Dec 13 09:14:37.510             chronoscope.684058               events      0  CHRONO 79731425 pedal_sampler JOB_RELEASE pedal_cycle#2 deadline=79732621
+
+Dec 13 09:14:37.510             chronoscope.684058               events      0  CHRONO 79731660 pedal_sampler MSG_SEND channel=brake client_prio=50
+
+Dec 13 09:14:37.510             chronoscope.684058               events      0  CHRONO 79731676 pedal_sampler PRIORITY_BOOST brake_server 20 -> 50
+
+Dec 13 09:14:37.510             chronoscope.684058               events      0  CHRONO 79731709 brake_server MSG_RECEIVE channel=brake seq=2
+
+Dec 13 09:14:37.511             chronoscope.684058               events      0  CHRONO 79732133 brake_server MSG_REPLY channel=brake server_prio=20
+
+Dec 13 09:14:37.511             chronoscope.684058               events      0  CHRONO 79732467 pedal_sampler JOB_COMPLETE pedal_cycle#2 status=OK response=1042
+
+Dec 13 09:14:37.511             chronoscope.684058               events      0  CHRONO 79732536 pedal_sampler JOB_RELEASE pedal_cycle#3 deadline=79733732
+
+Dec 13 09:14:37.511             chronoscope.684058               events      0  CHRONO 79732751 pedal_sampler MSG_SEND channel=brake client_prio=50
+
+Dec 13 09:14:37.511             chronoscope.684058               events      0  CHRONO 79732765 pedal_sampler PRIORITY_BOOST brake_server 20 -> 50
+
+Dec 13 09:14:37.511             chronoscope.684058               events      0  CHRONO 79732798 brake_server MSG_RECEIVE channel=brake seq=3
+
+Dec 13 09:14:37.512             chronoscope.684058               events      0  CHRONO 79733223 brake_server MSG_REPLY channel=brake server_prio=20
+
+Dec 13 09:14:37.512             chronoscope.684058               events      0  CHRONO 79733367 pedal_sampler JOB_COMPLETE pedal_cycle#3 status=OK response=831
+
+Dec 13 09:14:37.512             chronoscope.684058               events      0  CHRONO 79733402 pedal_sampler JOB_RELEASE pedal_cycle#4 deadline=79734598
+
+Dec 13 09:14:37.512             chronoscope.684058               events      0  CHRONO 79733616 pedal_sampler MSG_SEND channel=brake client_prio=50
+
+Dec 13 09:14:37.512             chronoscope.684058               events      0  CHRONO 79733637 pedal_sampler PRIORITY_BOOST brake_server 20 -> 50
+
+Dec 13 09:14:37.512             chronoscope.684058               events      0  CHRONO 79733665 brake_server MSG_RECEIVE channel=brake seq=4
+
+Dec 13 09:14:37.513             chronoscope.684058               events      0  CHRONO 79734267 brake_server MSG_REPLY channel=brake server_prio=20
+
+Dec 13 09:14:37.513             chronoscope.684058               events      0  CHRONO 79734412 pedal_sampler JOB_COMPLETE pedal_cycle#4 status=OK response=1010
+
+Dec 13 09:14:37.513             chronoscope.684058               events      0  CHRONO 79734475 pedal_sampler JOB_RELEASE pedal_cycle#5 deadline=79735670
+
+Dec 13 09:14:37.513             chronoscope.684058               events      0  CHRONO 79734692 pedal_sampler MSG_SEND channel=brake client_prio=50
+
+Dec 13 09:14:37.513             chronoscope.684058               events      0  CHRONO 79734707 pedal_sampler PRIORITY_BOOST brake_server 20 -> 50
+
+Dec 13 09:14:37.513             chronoscope.684058               events      0  CHRONO 79734737 brake_server MSG_RECEIVE channel=brake seq=5
+
+Dec 13 09:14:37.514             chronoscope.684058               events      0  CHRONO 79735159 brake_server MSG_REPLY channel=brake server_prio=20
+
+Dec 13 09:14:37.514             chronoscope.684058               events      0  CHRONO 79735298 pedal_sampler JOB_COMPLETE pedal_cycle#5 status=OK response=823
+
+Dec 13 09:14:37.515             chronoscope.684058               events      0  CHRONO 79736366 pedal_sampler JOB_RELEASE pedal_cycle#6 deadline=79737555
+
+Dec 13 09:14:37.515             chronoscope.684058               events      0  CHRONO 79736591 pedal_sampler MSG_SEND channel=brake client_prio=50
+
+Dec 13 09:14:37.515             chronoscope.684058               events      0  CHRONO 79736615 pedal_sampler PRIORITY_BOOST brake_server 20 -> 50
+
+Dec 13 09:14:37.515             chronoscope.684058               events      0  CHRONO 79736656 brake_server MSG_RECEIVE channel=brake seq=6
+
+Dec 13 09:14:37.516             chronoscope.684058               events      0  CHRONO 79737094 brake_server MSG_REPLY channel=brake server_prio=20
+
+Dec 13 09:14:37.516             chronoscope.684058               events      0  CHRONO 79737239 pedal_sampler JOB_COMPLETE pedal_cycle#6 status=OK response=873
+
+Dec 13 09:14:37.517             chronoscope.684058               events      0  CHRONO 79738343 pedal_sampler JOB_RELEASE pedal_cycle#7 deadline=79739533
+
+Dec 13 09:14:37.517             chronoscope.684058               events      0  CHRONO 79738568 pedal_sampler MSG_SEND channel=brake client_prio=50
+
+Dec 13 09:14:37.517             chronoscope.684058               events      0  CHRONO 79738591 pedal_sampler PRIORITY_BOOST brake_server 20 -> 50
+
+Dec 13 09:14:37.517             chronoscope.684058               events      0  CHRONO 79738632 brake_server MSG_RECEIVE channel=brake seq=7
+
+Dec 13 09:14:37.518             chronoscope.684058               events      0  CHRONO 79739084 brake_server MSG_REPLY channel=brake server_prio=20
+
+Dec 13 09:14:37.518             chronoscope.684058               events      0  CHRONO 79739236 pedal_sampler JOB_COMPLETE pedal_cycle#7 status=OK response=893
+
+Dec 13 09:14:37.519             chronoscope.684058               events      0  CHRONO 79740264 pedal_sampler JOB_RELEASE pedal_cycle#8 deadline=79741453
+
+Dec 13 09:14:37.519             chronoscope.684058               events      0  CHRONO 79740592 pedal_sampler MSG_SEND channel=brake client_prio=50
+
+Dec 13 09:14:37.519             chronoscope.684058               events      0  CHRONO 79740617 pedal_sampler PRIORITY_BOOST brake_server 20 -> 50
+
+Dec 13 09:14:37.519             chronoscope.684058               events      0  CHRONO 79740658 brake_server MSG_RECEIVE channel=brake seq=8
+
+Dec 13 09:14:37.520             chronoscope.684058               events      0  CHRONO 79741089 brake_server MSG_REPLY channel=brake server_prio=20
+
+Dec 13 09:14:37.520             chronoscope.684058               events      0  CHRONO 79741234 pedal_sampler JOB_COMPLETE pedal_cycle#8 status=OK response=970
+
+Dec 13 09:14:37.521             chronoscope.684058               events      0  CHRONO 79742393 pedal_sampler JOB_RELEASE pedal_cycle#9 deadline=79743580
+
+Dec 13 09:14:37.521             chronoscope.684058               events      0  CHRONO 79742699 pedal_sampler MSG_SEND channel=brake client_prio=50
+
+Dec 13 09:14:37.521             chronoscope.684058               events      0  CHRONO 79742730 pedal_sampler PRIORITY_BOOST brake_server 20 -> 50
+
+Dec 13 09:14:37.521             chronoscope.684058               events      0  CHRONO 79742798 brake_server MSG_RECEIVE channel=brake seq=9
+
+Dec 13 09:14:37.522             chronoscope.684058               events      0  CHRONO 79743243 brake_server MSG_REPLY channel=brake server_prio=20
+
+Dec 13 09:14:37.522             chronoscope.684058               events      0  CHRONO 79743398 pedal_sampler JOB_COMPLETE pedal_cycle#9 status=OK response=1006
+
+Dec 13 09:14:37.530             chronoscope.684058               events      0  CHRONO 79751578 pedal_sampler DEMO_SUMMARY misses=1 worst_response=1843
+
+Dec 13 09:14:37.530             chronoscope.684058               events      0  CHRONO 79751740 pedal_sampler PROBE_SHUTDOWN events emitted

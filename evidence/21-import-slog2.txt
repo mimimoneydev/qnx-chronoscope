@@ -1,0 +1,15 @@
+Imported slogger2 from /Users/mike/Desktop/Hackathons/Codegeist 2026/code/qnx-chronoscope/evidence/chronoscope.slog: 126 events, 0 segments, 0 jobs (QNX 8.0)
+====================================================================
+  CHRONOSCOPE DETERMINISM AUDIT  chronoscope
+====================================================================
+  Verdict : DETERMINISTIC    Score : 100.0/100
+  Jobs    : 0/0 completed    Deadline misses : 0 (0.0%)
+  WCET    : 0.0 us    Max jitter : 0.0 us    Max lateness : 0.0 us
+  Inversions : 0    longest 0.0 us    CPU : 0.0%
+  QNX IPC : 0 MsgSend, 0 MsgReply, 0 PI boosts, 0 ISRs
+--------------------------------------------------------------------
+  FINDINGS
+  [INFO    ] DEADLINES_MET: All modelled jobs meet their deadlines
+             0 jobs completed; worst-case response 0 us, max jitter 0 us.
+             fix: Validate against a real QNX 8.0 target with `chronoscope reconcile` before freezing WCET assumptions.
+====================================================================

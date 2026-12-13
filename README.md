@@ -380,13 +380,23 @@ x86_64 Ubuntu runner (`.github/workflows/qnx-target.yml`, run
 - Full logs: [`evidence/10-qcc-build.txt`](evidence/10-qcc-build.txt) and
   [`evidence/11-qnx-binaries.txt`](evidence/11-qnx-binaries.txt); binaries in
   [`evidence/qnx-target/`](evidence/qnx-target/).
-- State now tracked in [`evidence/SUMMARY.md`](evidence/SUMMARY.md).
+- QNX 8.0.0 was then **booted under QEMU on an x86_64 Ubuntu server**. The
+  serial console reached `login:` with `procnto-smp-instr`; see
+  [`evidence/qnx-boot.log`](evidence/qnx-boot.log).
+- The compiled demo ran on that target. Genuine `slog2info` output
+  ([`evidence/chronoscope.slog`](evidence/chronoscope.slog)) records both runs,
+  including `PRIORITY_BOOST brake_server 20 -> 50`, and a real `pidin` snapshot
+  is in [`evidence/pidin.txt`](evidence/pidin.txt).
+- Real console lines were rendered into
+  [`evidence/qnx-terminal-clip.mp4`](evidence/qnx-terminal-clip.mp4) and appended
+  to the demo as [`evidence/chronoscope-demo-qnx.mp4`](evidence/chronoscope-demo-qnx.mp4)
+  (147.47 s, under 3 minutes).
 
 This fixes genuine QNX 7→8 API breaks that host-side tests could not detect:
 the variadic `procmgr_ability()` tuple API, removed `SIGEV_PULSE_INIT` /
 `SIGEV_PULSE_PRIO_INHERIT` / `SETIOV` helpers, pthread in libc, and the modern
-`mkifs` buildfile. **No target boot or trace was captured** — the workbench's
-"verified fix" is still model-scoped until a real `traceprinter` capture exists.
+`mkifs` buildfile. A valid `traceprinter` dump is still not available, so
+`reconcile` reports **NO COMPARABLE DATA** rather than claiming measured drift.
 
 ## Submission
 

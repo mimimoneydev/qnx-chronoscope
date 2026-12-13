@@ -1,0 +1,6 @@
+Model vs QNX target: NO COMPARABLE DATA  (sim=15 jobs, target=0 jobs, compared=0 threads, drift=0, unmatched=3)
+  thread                    sim WCET    QNX WCET     delta  verdict
+  diag_logger                 1900.0        None      None  MISSING_ON_TARGET
+  pedal_sampler               2500.0        None      None  MISSING_ON_TARGET
+  wheel_speed_ist              150.0        None      None  MISSING_ON_TARGET
+  wrote /Users/mike/Desktop/Hackathons/Codegeist 2026/code/qnx-chronoscope/evidence/reconcile.json

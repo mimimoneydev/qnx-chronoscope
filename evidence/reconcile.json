@@ -1,0 +1,30 @@
+{
+  "simulated_jobs": 15,
+  "measured_jobs": 0,
+  "rows": [
+    {
+      "thread": "diag_logger",
+      "sim_wcet_us": 1900.0,
+      "qnx_wcet_us": null,
+      "verdict": "MISSING_ON_TARGET"
+    },
+    {
+      "thread": "pedal_sampler",
+      "sim_wcet_us": 2500.0,
+      "qnx_wcet_us": null,
+      "verdict": "MISSING_ON_TARGET"
+    },
+    {
+      "thread": "wheel_speed_ist",
+      "sim_wcet_us": 150.0,
+      "qnx_wcet_us": null,
+      "verdict": "MISSING_ON_TARGET"
+    }
+  ],
+  "drift_count": 0,
+  "unmatched_count": 3,
+  "compared_threads": 0,
+  "disagreements": 3,
+  "verdict": "NO COMPARABLE DATA",
+  "note": "ALIGNED only means these two trace files agree; it is not evidence that the model matches procnto. Import a genuine target capture to falsify the model. DRIFT means WCET assumptions in the TOML model must be re-measured on the QNX 8.0 target; MISSING_ON_TARGET / UNMODELLED mean the model and target thread sets do not match."
+}

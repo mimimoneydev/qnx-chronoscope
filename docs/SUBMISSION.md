@@ -344,18 +344,16 @@ fits "Developer Tooling & Host Tools", and applies QNX 8.0 APIs/SDKs throughout.
 
 ## 8. Known risks, stated honestly
 
-1. **No live QNX 8.0 capture (build gap closed, boot/trace still open).** As of
-   12 Dec 2026 the target C code **has been compiled with the real QNX SDP 8.0
-   `qcc` and `mkifs`** on a GitHub-hosted x86_64 runner (run `49012480374`);
-   logs and binaries are in `evidence/`. No QNX target was booted and no real
-   `traceprinter` dump is included yet, so model-vs-target drift remains
-   unmeasured. The host tool, its importers (tested
-   with `traceprinter`-compatible sample artifacts), the buildfile lint and all
-   71 tests were executed. `target/README.md` contains an explicit
-   verified-vs-requires-hardware table. Judges with SDP 8.0 can build in four
-   commands; `LINUX_RUNBOOK.md` and `linux/` give the full copy-paste path to
-   close this gap on Ubuntu x86_64 + QEMU, and `evidence/SUMMARY.md` tracks
-   which artifacts have actually been captured (currently host-side only).
+1. **Real QNX 8.0 build, boot, slog and pidin captured; measured drift still
+   open.** The target C was compiled with real SDP 8.0 `qcc`/`mkifs` on an
+   x86_64 runner (run `49012480374`). QNX 8.0.0 was then booted under QEMU on
+   an x86_64 Ubuntu server (serial log `evidence/qnx-boot.log`), the compiled
+   demo ran on target, and genuine `slog2info`/`pidin` captures are in
+   `evidence/`. Real console lines were rendered into
+   `evidence/qnx-terminal-clip.mp4` and appended to the demo video. A valid
+   `traceprinter` dump is still unavailable, so `reconcile` reports
+   **NO COMPARABLE DATA** — measured WCET drift is not claimed. `evidence/SUMMARY.md`
+   tracks exactly which artifacts exist.
 2. **Simulator, not an emulator.** Absolute WCET must be measured on a target;
    the report says so. The autopilot's "verified fix" is verified against the
    modelled Neutrino scheduler by re-simulation, not against `procnto`.

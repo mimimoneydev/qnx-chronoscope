@@ -82,7 +82,12 @@ runner and compiled the real thing. That was worth the wait: the actual
 could — the variadic `procmgr_ability()` API, removed `SIGEV_PULSE_INIT` and
 `SETIOV` helpers, pthread moving into libc, and changes to the `mkifs`
 buildfile. All are fixed and the compiled binaries plus logs are in
-`evidence/`.
+`evidence/`. I then booted QNX 8.0.0 under QEMU on an x86_64 Ubuntu server and
+ran the compiled demo there, capturing real `slog2info` and `pidin` output.
+That setup was its own puzzle: no `/dev/kvm`, so QEMU ran under TCG, plus QNX's
+launcher needed a bridge, an SSH identity path and a headless graphics fix.
+A clean `traceprinter` dump is still missing, and I say so instead of claiming
+measured model-vs-target drift.
 
 Smaller annoyances were real too. One CI push showed every test green but the
 job red because `setup-python` tried to cache a pip directory this
@@ -102,9 +107,11 @@ standalone, so a judge can open it offline and see the exact failure and fix.
 The 11-step codelab teaches someone else to find a priority inversion in about
 40 minutes, which feels like a better contribution than the tool alone.
 
-And I'm proud of the real QNX build. It would have been easy to say "the C
-should compile"; instead there are genuine QNX 8.0 binaries and a bootable IFS
-in the repo, with the compiler output to prove it.
+And I'm proud of the real QNX evidence. It would have been easy to say "the C
+should compile"; instead there are genuine QNX 8.0 binaries, a bootable IFS, a
+real QNX 8.0.0 boot log, target `slog2info`/`pidin` captures and a short
+target-output clip appended to the video. The compiler output and target logs
+are all in `evidence/`.
 
 ---
 
@@ -131,12 +138,12 @@ for drift.
 
 ## What's next for QNX 8.0 Chronoscope
 
-First, close the remaining hardware gap. The target binaries now compile with
-real SDP 8.0, but I still want to boot the image under QEMU x86_64 and capture
-genuine `tracelogger`/`traceprinter` output, then publish measured
-model-vs-target drift instead of simulated alignment. After that, I'd like
-`reconcile` to calibrate WCET automatically from those traces so the model
-improves every time it runs on hardware.
+First, close the remaining measurement gap. The target binaries now compile
+with real SDP 8.0 and QNX 8.0.0 boots under QEMU with genuine `slog2info` and
+`pidin` output, but I still want a clean `traceprinter` dump so `reconcile` can
+publish measured model-vs-target drift instead of NO COMPARABLE DATA. After
+that, I'd like `reconcile` to calibrate WCET automatically from those traces
+so the model improves every time it runs on hardware.
 
 Then: a CI job that boots a QNX image and runs the determinism gate on real
 traces; importers for the full binary trace format and Momentics / System
@@ -158,5 +165,6 @@ tool rather than a hackathon one-off.
   models/brake-by-wire.toml --out fixed.toml --report proof.html`.
 * The real compiler output is in `evidence/10-qcc-build.txt` and
   `evidence/11-qnx-binaries.txt`; binaries are in `evidence/qnx-target/`.
-* The admission that no target boot/trace exists yet is intentional. QNX
-  engineers are the judges — a fabricated trace would be spotted immediately.
+* The admission that no clean `traceprinter` dump and no measured model-vs-target
+  drift exist yet is intentional. QNX engineers are the judges — a fabricated
+  trace would be spotted immediately.

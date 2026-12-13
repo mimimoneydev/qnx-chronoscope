@@ -65,23 +65,28 @@ else
 fi
 
 echo "== Real QNX trace import + reconciliation =="
+MEASURED=""
 if [ -f "$EVIDENCE/qnx-kernel-trace.txt" ]; then
   run 20-import-traceprinter python3 -m chronoscope import \
         "$EVIDENCE/qnx-kernel-trace.txt" --format traceprinter --audit
-  if [ -f "$EVIDENCE/chronoscope.slog" ]; then
-    run 21-import-slog2 python3 -m chronoscope import \
-          "$EVIDENCE/chronoscope.slog" --format slog2 --audit
-  fi
-  if [ -f "$EVIDENCE/pidin.txt" ]; then
-    run 22-import-pidin python3 -m chronoscope import \
-          "$EVIDENCE/pidin.txt" --format pidin
-  fi
+  MEASURED="$EVIDENCE/qnx-kernel-trace.txt"
+fi
+if [ -f "$EVIDENCE/chronoscope.slog" ]; then
+  run 21-import-slog2 python3 -m chronoscope import \
+        "$EVIDENCE/chronoscope.slog" --format slog2 --audit
+  [ -n "$MEASURED" ] || MEASURED="$EVIDENCE/chronoscope.slog"
+fi
+if [ -f "$EVIDENCE/pidin.txt" ]; then
+  run 22-import-pidin python3 -m chronoscope import \
+        "$EVIDENCE/pidin.txt" --format pidin
+fi
+if [ -n "$MEASURED" ]; then
   run 23-reconcile python3 -m chronoscope reconcile \
-        "$EVIDENCE/simulated.json" "$EVIDENCE/qnx-kernel-trace.txt" \
+        "$EVIDENCE/simulated.json" "$MEASURED" \
         --json "$EVIDENCE/reconcile.json"
 else
-  echo "  SKIPPED (evidence/qnx-kernel-trace.txt not present yet)"
-  echo "  Copy it from the QNX target first — see LINUX_RUNBOOK.md Stage 6."
+  echo "  SKIPPED (no genuine target capture present yet)"
+  echo "  Copy target artifacts from the QNX 8.0 target first — see LINUX_RUNBOOK.md Stage 6/16."
 fi
 
 echo "== Regenerating evidence/SUMMARY.md =="
@@ -117,14 +122,18 @@ out = [
  f"Python {platform.python_version()}).",
  "Only real command output is written here; nothing is fabricated.",
  "",
- "Host-side logs (01–06) come from whichever machine ran the script. The",
- "QNX-target items below are captured on **Ubuntu x86_64 + QEMU** per",
- "`LINUX_RUNBOOK.md`; until then they are marked NOT YET CAPTURED.",
+ "Host-side logs (01–06) come from whichever machine ran the script.",
  "",
- "The `qcc`/`mkifs` build logs and binaries in `evidence/qnx-target/` were",
- "imported from the manual GitHub Actions x86_64 runner (`qnx-target.yml`);",
- "they are real QNX SDP 8.0 artifacts. No target boot, trace or video was",
- "captured by that workflow, so those rows remain NOT YET CAPTURED.",
+ "The `qcc`/`mkifs` logs and binaries in `evidence/qnx-target/` were built",
+ "with real SDP 8.0 on an x86_64 runner. QNX 8.0.0 itself was then booted",
+ "under QEMU on an x86_64 Ubuntu VPS; `evidence/qnx-boot.log` is the real",
+ "serial-console boot, `evidence/chronoscope.slog` is genuine `slog2info`",
+ "output (including both demo runs), and `evidence/pidin.txt` is a genuine",
+ "process snapshot. `evidence/qnx-terminal-clip.mp4` renders those real",
+ "console lines; `evidence/chronoscope-demo-qnx.mp4` appends it to the demo.",
+ "A valid `traceprinter` dump is still NOT YET CAPTURED, so reconciliation",
+ "against the target slog reports NO COMPARABLE DATA rather than inventing",
+ "model WCET agreement.",
  "",
  "## Status",
  "",
@@ -132,11 +141,12 @@ out = [
  f"| Host self-verification | {tests} tests, log `01-host-verify.txt` |",
  f"| `qcc` / `mkifs` QNX cross-build | {yes('10-qcc-build.txt')} |",
  f"| Compiled QNX binaries (file(1)) | {yes('11-qnx-binaries.txt')} |",
+ f"| QNX 8.0 serial-console boot | {yes('qnx-boot.log')} |",
  f"| Genuine `traceprinter` dump | {yes('qnx-kernel-trace.txt')} |",
  f"| Genuine `slog2info` dump | {yes('chronoscope.slog')} |",
  f"| Genuine `pidin` snapshot | {yes('pidin.txt')} |",
  f"| Model-vs-target reconciliation | {yes('reconcile.json')} |",
- f"| QNX footage | {yes('qnx-boot.mp4')} |",
+ f"| Real console clip | {yes('qnx-terminal-clip.mp4')} |",
  f"| Extended demo video | {yes('chronoscope-demo-qnx.mp4')} |",
  "",
  "## Measured model vs QNX 8.0 target",
@@ -145,12 +155,16 @@ out = [
  f"- Threads compared: **{compared}**",
  f"- Disagreements: **{disagree}** (drift {drift}, unmatched {unmatched})",
  "",
- ("Once a genuine target trace has been captured, this replaces the synthetic"
-  if verdict != "NOT YET MEASURED" else
-  "Once a genuine target trace is captured, this will replace the synthetic"),
+("A genuine QNX 8.0 slog was imported, but it exposes no model job segments,"
+ if verdict == "NO COMPARABLE DATA" else
+ "Once a genuine target trace has been captured, this replaces the synthetic"
+ if verdict != "NOT YET MEASURED" else
+ "Once a genuine target trace is captured, this will replace the synthetic"),
+("so measured WCET drift is still unavailable. This is honest, not ALIGNED."
+ if verdict == "NO COMPARABLE DATA" else
  "`examples/traces/` round-trip with a measured target comparison."
-  if verdict != "NOT YET MEASURED" else
-  "`examples/traces/` round-trip (host-only logs above do **not** do that yet).",
+ if verdict != "NOT YET MEASURED" else
+ "`examples/traces/` round-trip (host-only logs above do **not** do that yet)."),
  "`ALIGNED` means the model and the real trace agree;",
  "`MODEL NEEDS CALIBRATION` quantifies the WCET assumptions to re-measure.",
  "",

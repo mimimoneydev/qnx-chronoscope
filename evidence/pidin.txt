@@ -1,0 +1,229 @@
+pgrp nT name                                                                             prio signals ignored 
+
+      1  9 /proc/boot/procnto-smp-instr                                                       0f 0000000006c20100
+
+      1  9 /proc/boot/procnto-smp-instr                                                     255i 0000000006c20100
+
+      1  9 /proc/boot/procnto-smp-instr                                                     254i 0000000006c20100
+
+      1  9 /proc/boot/procnto-smp-instr                                                       1f 0000000006c20100
+
+      1  9 /proc/boot/procnto-smp-instr                                                      10r 0000000006c20100
+
+      1  9 /proc/boot/procnto-smp-instr                                                      10r 0000000006c20100
+
+      1  9 /proc/boot/procnto-smp-instr                                                      10r 0000000006c20100
+
+      1  9 /proc/boot/procnto-smp-instr                                                      10r 0000000006c20100
+
+      1  9 /proc/boot/procnto-smp-instr                                                      10r 0000000006c20100
+
+  16386  3 proc/boot/slm                                                                     30r 0000000006800000
+
+  16386  3 proc/boot/slm                                                                     10r 0000000006800000
+
+  16386  3 proc/boot/slm                                                                     30r 0000000006800000
+
+  16386  1 bin/sh                                                                            10r 0000000000000000
+
+  16386  1 usr/bin/sshd                                                                      10r 0000000000001000
+
+  20483  1 proc/boot/slogger2                                                                10r 0000000000000000
+
+  20484  4 proc/boot/pci-server                                                              10r 0000000000000000
+
+  20484  4 proc/boot/pci-server                                                              10r 0000000000000000
+
+  20484  4 proc/boot/pci-server                                                              10r 0000000000000000
+
+  20484  4 proc/boot/pci-server                                                              10r 0000000000000000
+
+  32773 16 proc/boot/devb-eide                                                               10r 0000000000000000
+
+  32773 16 proc/boot/devb-eide                                                               21r 0000000000000000
+
+  32773 16 proc/boot/devb-eide                                                              254i 0000000000000000
+
+  32773 16 proc/boot/devb-eide                                                               21r 0000000000000000
+
+  32773 16 proc/boot/devb-eide                                                              254i 0000000000000000
+
+  32773 16 proc/boot/devb-eide                                                               21r 0000000000000000
+
+  32773 16 proc/boot/devb-eide                                                               10r 0000000000000000
+
+  32773 16 proc/boot/devb-eide                                                               10r 0000000000000000
+
+  32773 16 proc/boot/devb-eide                                                               10r 0000000000000000
+
+  32773 16 proc/boot/devb-eide                                                               10r 0000000000000000
+
+  32773 16 proc/boot/devb-eide                                                               10r 0000000000000000
+
+  32773 16 proc/boot/devb-eide                                                               10r 0000000000000000
+
+  32773 16 proc/boot/devb-eide                                                               10r 0000000000000000
+
+  32773 16 proc/boot/devb-eide                                                               10r 0000000000000000
+
+  32773 16 proc/boot/devb-eide                                                               10r 0000000000000000
+
+  32773 16 proc/boot/devb-eide                                                               10r 0000000000000000
+
+  81926  4 system/bin/random                                                                 10r 0000000000000000
+
+  81926  4 system/bin/random                                                                 10r 0000000000000000
+
+  81926  4 system/bin/random                                                                 10r 0000000000000000
+
+  81926  4 system/bin/random                                                                 10r 0000000000000000
+
+  81927  3 proc/boot/devc-ser8250                                                            24r 0000000000000000
+
+  81927  3 proc/boot/devc-ser8250                                                           254i 0000000000000000
+
+  81927  3 proc/boot/devc-ser8250                                                           254i 0000000000000000
+
+  81928  5 system/bin/pipe                                                                   10r 0000000000000000
+
+  81928  5 system/bin/pipe                                                                   10r 0000000000000000
+
+  81928  5 system/bin/pipe                                                                   10r 0000000000000000
+
+  81928  5 system/bin/pipe                                                                   10r 0000000000000000
+
+  81928  5 system/bin/pipe                                                                   10r 0000000000000000
+
+  81929  2 system/bin/dumper                                                                 10r 0000000000000000
+
+  81929  2 system/bin/dumper                                                                 10r 0000000000000000
+
+  81930  1 system/bin/devc-pty                                                               10r 0000000000000000
+
+  81931 31 system/bin/io-sock                                                                21r 0000000000000000
+
+  81931 31 system/bin/io-sock                                                                21r 0000000000000000
+
+  81931 31 system/bin/io-sock                                                                21r 0000000000000000
+
+  81931 31 system/bin/io-sock                                                                21r 0000000000000000
+
+  81931 31 system/bin/io-sock                                                                21r 0000000000000000
+
+  81931 31 system/bin/io-sock                                                                21r 0000000000000000
+
+  81931 31 system/bin/io-sock                                                                21r 0000000000000000
+
+  81931 31 system/bin/io-sock                                                                21r 0000000000000000
+
+  81931 31 system/bin/io-sock                                                                21r 0000000000000000
+
+  81931 31 system/bin/io-sock                                                                21r 0000000000000000
+
+  81931 31 system/bin/io-sock                                                                21r 0000000000000000
+
+  81931 31 system/bin/io-sock                                                                21r 0000000000000000
+
+  81931 31 system/bin/io-sock                                                                21r 0000000000000000
+
+  81931 31 system/bin/io-sock                                                                21r 0000000000000000
+
+  81931 31 system/bin/io-sock                                                                21r 0000000000000000
+
+  81931 31 system/bin/io-sock                                                                21r 0000000000000000
+
+  81931 31 system/bin/io-sock                                                                21r 0000000000000000
+
+  81931 31 system/bin/io-sock                                                                21r 0000000000000000
+
+  81931 31 system/bin/io-sock                                                                21r 0000000000000000
+
+  81931 31 system/bin/io-sock                                                                21r 0000000000000000
+
+  81931 31 system/bin/io-sock                                                                21r 0000000000000000
+
+  81931 31 system/bin/io-sock                                                                21r 0000000000000000
+
+  81931 31 system/bin/io-sock                                                                21r 0000000000000000
+
+  81931 31 system/bin/io-sock                                                                21r 0000000000000000
+
+  81931 31 system/bin/io-sock                                                                21r 0000000000000000
+
+  81931 31 system/bin/io-sock                                                                21r 0000000000000000
+
+  81931 31 system/bin/io-sock                                                                21r 0000000000000000
+
+  81931 31 system/bin/io-sock                                                                21r 0000000000000000
+
+  81931 31 system/bin/io-sock                                                                21r 0000000000000000
+
+  81931 31 system/bin/io-sock                                                                21r 0000000000000000
+
+  81931 31 system/bin/io-sock                                                                21r 0000000000000000
+
+  81932  1 system/bin/mqueue                                                                 30r 0000000000000000
+
+  81933  7 system/bin/io-usb-otg                                                             10r 0000000000000000
+
+  81933  7 system/bin/io-usb-otg                                                             10r 0000000000000000
+
+  81933  7 system/bin/io-usb-otg                                                             10r 0000000000000000
+
+  81933  7 system/bin/io-usb-otg                                                             10r 0000000000000000
+
+  81933  7 system/bin/io-usb-otg                                                             21r 0000000000000000
+
+  81933  7 system/bin/io-usb-otg                                                             10r 0000000000000000
+
+  81933  7 system/bin/io-usb-otg                                                             21r 0000000000000000
+
+  81934  3 proc/boot/fsevmgr                                                                 10r 0000000000000000
+
+  81934  3 proc/boot/fsevmgr                                                                 10r 0000000000000000
+
+  81934  3 proc/boot/fsevmgr                                                                 10r 0000000000000000
+
+ 135185  1 system/bin/dhcpcd                                                                 10r 0000000000001000
+
+ 135185  1 system/bin/dns-sd                                                                 10r 0000000000000000
+
+ 147472  2 system/bin/qconn                                                                  10r 0000000000001000
+
+ 147472  2 system/bin/qconn                                                                  10r 0000000000001000
+
+ 192533  4 system/bin/io-hid                                                                 10r 0000000000001000
+
+ 192533  4 system/bin/io-hid                                                                 21r 0000000000001000
+
+ 192533  4 system/bin/io-hid                                                                 10r 0000000000001000
+
+ 192533  4 system/bin/io-hid                                                                 10r 0000000000001000
+
+ 372759  1 system/bin/mdnsd                                                                  10r 0000000000000000
+
+ 479251  1 system/bin/login                                                                  10r 0000000000000026
+
+ 524312  1 bin/bash                                                                          10r 0000000006804004
+
+ 540687  5 system/bin/mm-renderer                                                            10r 0000000004001001
+
+ 540687  5 system/bin/mm-renderer                                                            10r 0000000004001001
+
+ 540687  5 system/bin/mm-renderer                                                            10r 0000000004001001
+
+ 540687  5 system/bin/mm-renderer                                                            10r 0000000004001001
+
+ 540687  5 system/bin/mm-renderer                                                            10r 0000000004001001
+
+ 548891  2 system/bin/vncserv                                                                10r 0000000000001000
+
+ 548891  2 system/bin/vncserv                                                                10r 0000000000001000
+
+ 638993  3 usr/bin/tracelogger                                                               10r 0000000000000000
+
+ 638993  3 usr/bin/tracelogger                                                               10r 0000000000000000
+
+ 638993  3 usr/bin/tracelogger                                                               10r 0000000000000000
+
+ 725018  1 usr/bin/pidin                                                                     10r 0000000000000000
