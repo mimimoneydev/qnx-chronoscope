@@ -50,27 +50,52 @@ instead of inventing drift numbers.
 
 ## How we built it
 
-The host engine is plain Python 3.11+ standard library, zero dependencies.
-That was deliberate — a tool judges can't install is a tool nobody runs. The
-scheduler encodes QNX 8.0 specifics rather than generic RTOS behaviour:
-256 priorities, the `procnto -P` ceiling, `PROCMGR_AID_PRIORITY`,
-message-driven priority inheritance, FIFO/RR/SPORADIC policies, adaptive
-partitioning and SMP runmasks.
+I built Chronoscope as two connected layers plus an evidence rail. The host
+engine is plain Python 3.11+ standard library, zero dependencies. That was a
+deliberate constraint: a tool a judge can't install is a tool nobody runs. At
+the centre is a deterministic discrete-event scheduler in `kernel.py` that
+emits one shared `Trace` representation. `model.py` validates the TOML system;
+`simulate` produces a trace; `audit` turns that trace into deadlines, WCET,
+jitter, lateness and priority-inversion episodes; `autopilot` explores QNX
+configuration variants and keeps only improvements that survive
+re-simulation; `report` renders the result as a standalone offline HTML file.
 
-On the target side I wrote a small C probe library, a `/dev/chronoscope`
-resource manager, an instrumented `mkifs` image and the brake-by-wire demo.
-The compiled resource manager uses `resmgr_attach()`/`io_devctl()`; the demo
-uses `ChannelCreate()`, `MsgSend()`/`MsgReceive()`/`MsgReply()`,
-`procmgr_ability(PROCMGR_AID_PRIORITY)` and `slog2f()`/`slog2_register()`.
-The loop is always the same: model → simulate → audit → fix verified by
-counterfactual re-simulation → reconcile against a target trace → publish the
-evidence.
+The scheduler is deliberately QNX 8.0-specific, not a generic RTOS model. It
+encodes 256 priority levels, the `procnto -P` unprivileged ceiling,
+`PROCMGR_AID_PRIORITY`, message-driven priority inheritance at `MsgSend()`
+with no revert on `MsgReply()`, FIFO/RR/SPORADIC policies, sporadic servers,
+adaptive partitioning with budget borrowing and bankruptcy, ISR→IST handoff
+and SMP runmasks. The importers normalise `traceprinter`, `slog2info` and
+`pidin` text back into the same trace type, and `buildfile.py` lints `mkifs`
+images for boot-time determinism hazards.
+
+On the target side I wrote a C probe library, a `/dev/chronoscope` resource
+manager, an instrumented `mkifs` image and the brake-by-wire demo. The
+compiled resource manager uses `dispatch_create()`, `resmgr_attach()` and
+`io_devctl()`; the demo uses `ChannelCreate()` with
+`_NTO_CHF_FIXED_PRIORITY`, `MsgSend()`/`MsgReceive()`/`MsgReply()`,
+`ClockTime(CLOCK_MONOTONIC)`, `procmgr_ability(PROCMGR_AID_PRIORITY)`,
+`timer_create()` with `SIGEV_PULSE_INIT`, `MsgSendPulse()` and
+`slog2f()`/`slog2_register()`. I compiled this with real SDP 8.0
+`qcc -Vgcc_ntox86_64` and `mkifs`, booted QNX 8.0.0 under QEMU x86_64 with
+`procnto-smp-instr -P 64`, and captured genuine `slog2info` and `pidin`
+artifacts.
+
+I also made the structure explicit visually. The system architecture diagram
+shows the three layers — host workbench, QNX 8.0 target and evidence/delivery —
+with solid arrows for command/build paths, dashed arrows for telemetry and
+orange labels naming the exact artifacts on each edge. The data flow diagram
+follows a clean checkout from TOML model → simulate → audit → verified fix →
+offline report, then shows QNX artifacts entering through import/reconcile and
+the verification path feeding the final proof. Both are generated from
+`demo/generate_diagrams.py`, so they are reproducible rather than hand-drawn
+screenshots.
 
 71 tests pin the scheduler semantics, CI runs them across Linux, macOS and
 Windows, and a drift gate fails the build if generated artifacts change. The
-11-step codelab, the one-page landing view, two direction-driven GIF diagrams
-and the 2:47.74 demo video were all produced from real output. The public demo
-is at https://www.youtube.com/watch?v=TApoF32CNp8.
+11-step codelab, one-page landing view, two direction-driven GIF diagrams and
+the final 2:47.74 demo video were all produced from real output. The public
+demo is at https://www.youtube.com/watch?v=TApoF32CNp8.
 
 ---
 
