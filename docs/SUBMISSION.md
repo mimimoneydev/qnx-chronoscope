@@ -340,6 +340,10 @@ fits "Developer Tooling & Host Tools", and applies QNX 8.0 APIs/SDKs throughout.
 - [ ] Paste description, evidence, build/run blocks into Devpost (§2, §3, §4).
 - [ ] Select category **Developer Tooling & Host Tools**.
 - [ ] Fill the codelab URL field with the live Pages URL.
+- [x] One-page product landing page with the new logo, an animated GIF captured
+      from the real generated HTML report and a direct "60-second quickstart"
+      CTA: <https://mimimoneydev.github.io/qnx-chronoscope/landing.html>.
+      Use it as the Devpost homepage URL.
 - [ ] Submit before **December 15, 2026, 2:00 pm ET**. No edits after the
       deadline (except Devpost-permitted fixes for third-party marks/PII).
 

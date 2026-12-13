@@ -105,7 +105,10 @@ I'm also proud that the tool is boring to install. One clone, no pip packages,
 71 tests green on three operating systems in public CI. Every HTML report is
 standalone, so a judge can open it offline and see the exact failure and fix.
 The 11-step codelab teaches someone else to find a priority inversion in about
-40 minutes, which feels like a better contribution than the tool alone.
+40 minutes, which feels like a better contribution than the tool alone. The
+one-page landing view pulls it together: the logo, an animated preview captured
+from the real generated HTML report, the QNX evidence strip and a direct
+60-second quickstart button.
 
 And I'm proud of the real QNX evidence. It would have been easy to say "the C
 should compile"; instead there are genuine QNX 8.0 binaries, a bootable IFS, a

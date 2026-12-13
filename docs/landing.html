@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chronoscope for QNX 8.0 — Prove exactly when your code runs</title>
+<meta name="description" content="A host-based determinism workbench for QNX Neutrino 8.0. Model, simulate, audit, fix and prove real-time deadlines.">
+<meta property="og:title" content="Chronoscope for QNX 8.0">
+<meta property="og:description" content="Prove exactly when your code runs. A reproducible determinism workbench for QNX Neutrino 8.0.">
+<meta property="og:image" content="assets/chronoscope-logo.png">
+<meta property="og:type" content="website">
+<style>
+  :root {
+    --bg: #050d1d;
+    --panel: #0b1c37;
+    --panel-2: #10274a;
+    --line: #1d3d68;
+    --text: #eaf3ff;
+    --muted: #9fb6d1;
+    --cyan: #6fe3ff;
+    --gold: #ffc65c;
+    --red: #ff6b6b;
+    --green: #5ce6a8;
+    --radius: 18px;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Avenir Next, Helvetica, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    color: var(--text);
+    font-family: var(--sans);
+    background:
+      radial-gradient(900px 500px at 12% -10%, rgba(90,205,255,.18), transparent 65%),
+      radial-gradient(800px 500px at 95% 5%, rgba(255,198,92,.10), transparent 60%),
+      linear-gradient(180deg, var(--bg), #071226 55%, #040a17);
+    line-height: 1.55;
+  }
+  a { color: inherit; text-decoration: none; }
+  .wrap { width: min(1180px, calc(100% - 40px)); margin: 0 auto; }
+  header {
+    position: sticky; top: 0; z-index: 20;
+    background: rgba(5,13,29,.82);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(111,227,255,.14);
+  }
+  .nav { display: flex; align-items: center; justify-content: space-between; height: 68px; }
+  .brand { display: flex; align-items: center; gap: 12px; font-weight: 750; letter-spacing: .02em; }
+  .brand-mark {
+    width: 34px; height: 34px; border-radius: 10px;
+    background: linear-gradient(135deg, var(--cyan), #2b7fff 55%, var(--gold));
+    box-shadow: 0 0 28px rgba(111,227,255,.35);
+    display: grid; place-items: center; color: #04101f; font-family: var(--mono); font-size: 14px;
+  }
+  .nav-links { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .nav-links a { color: var(--muted); font-size: 14px; padding: 8px 12px; border-radius: 999px; }
+  .nav-links a:hover { color: var(--text); background: rgba(111,227,255,.10); }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    padding: 14px 22px; border-radius: 999px; font-weight: 720; font-size: 15px;
+    border: 1px solid transparent; transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .btn:hover { transform: translateY(-2px); }
+  .btn-primary {
+    color: #04101f;
+    background: linear-gradient(135deg, var(--cyan), #9cf0ff 60%, var(--gold));
+    box-shadow: 0 12px 34px rgba(111,227,255,.25);
+  }
+  .btn-ghost { border-color: rgba(111,227,255,.35); color: var(--text); background: rgba(111,227,255,.06); }
+  .hero { padding: 74px 0 46px; display: grid; grid-template-columns: 1.1fr .9fr; gap: 54px; align-items: center; }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    color: var(--cyan); font-family: var(--mono); font-size: 13px; letter-spacing: .12em;
+    text-transform: uppercase; margin-bottom: 18px;
+  }
+  .eyebrow::before { content: ""; width: 28px; height: 2px; background: var(--gold); }
+  h1 { margin: 0 0 18px; font-size: clamp(40px, 5.5vw, 68px); line-height: 1.04; letter-spacing: -.035em; }
+  h1 span { color: var(--cyan); }
+  .lede { margin: 0 0 26px; max-width: 620px; color: var(--muted); font-size: 19px; }
+  .cta-row { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+  .micro { margin-top: 20px; color: var(--muted); font-size: 13px; font-family: var(--mono); }
+  .logo-card {
+    position: relative; border-radius: 26px; padding: 14px;
+    background: linear-gradient(145deg, rgba(111,227,255,.18), rgba(255,198,92,.08));
+    border: 1px solid rgba(111,227,255,.22);
+    box-shadow: 0 30px 80px rgba(0,0,0,.42);
+  }
+  .logo-card img { display: block; width: 100%; border-radius: 16px; }
+  .logo-card::after {
+    content: "QNX 8.0  ·  DETERMINISM WORKBENCH";
+    position: absolute; left: 22px; bottom: 22px;
+    font-family: var(--mono); font-size: 11px; letter-spacing: .1em; color: rgba(255,255,255,.7);
+  }
+  section { padding: 54px 0; }
+  .kicker { color: var(--gold); font-family: var(--mono); font-size: 12px; letter-spacing: .16em; text-transform: uppercase; }
+  h2 { font-size: clamp(28px, 3.4vw, 42px); line-height: 1.15; margin: 10px 0 14px; letter-spacing: -.025em; }
+  .section-sub { color: var(--muted); max-width: 760px; margin: 0 0 28px; font-size: 17px; }
+  .flow { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin-top: 28px; }
+  .flow .node {
+    background: linear-gradient(180deg, var(--panel-2), var(--panel));
+    border: 1px solid var(--line); border-radius: 14px; padding: 16px 14px;
+  }
+  .flow .n { color: var(--cyan); font-family: var(--mono); font-size: 12px; }
+  .flow .t { font-weight: 750; margin: 6px 0; font-size: 15px; }
+  .flow .d { color: var(--muted); font-size: 12px; line-height: 1.4; }
+  .preview {
+    border: 1px solid var(--line); border-radius: 22px; overflow: hidden;
+    background: var(--panel); box-shadow: 0 24px 70px rgba(0,0,0,.35);
+  }
+  .preview img { display: block; width: 100%; height: auto; }
+  .preview-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 13px 18px; border-bottom: 1px solid var(--line); background: #081831;
+    color: var(--muted); font-family: var(--mono); font-size: 12px;
+  }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--gold); display: inline-block; margin-right: 7px; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 26px; }
+  .card {
+    background: linear-gradient(180deg, rgba(16,39,74,.9), rgba(11,28,55,.9));
+    border: 1px solid var(--line); border-radius: var(--radius); padding: 22px;
+  }
+  .card .label { color: var(--cyan); font-family: var(--mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; }
+  .card .value { font-size: 30px; font-weight: 780; margin: 8px 0 4px; letter-spacing: -.02em; }
+  .card .desc { color: var(--muted); font-size: 14px; }
+  .card a { color: var(--cyan); border-bottom: 1px dotted rgba(111,227,255,.5); }
+  .quick {
+    display: grid; grid-template-columns: .8fr 1.2fr; gap: 30px; align-items: start;
+    background: linear-gradient(135deg, rgba(111,227,255,.08), rgba(255,198,92,.05));
+    border: 1px solid var(--line); border-radius: 24px; padding: 30px;
+  }
+  .quick h2 { margin-top: 8px; }
+  .code-wrap { position: relative; }
+  pre {
+    margin: 0; padding: 22px; border-radius: 16px; overflow-x: auto;
+    background: #040b18; border: 1px solid var(--line);
+    color: #d9ecff; font-family: var(--mono); font-size: 13px; line-height: 1.7;
+  }
+  pre .c { color: #5f7d9e; }
+  pre .k { color: var(--gold); }
+  .copy {
+    position: absolute; right: 12px; top: 12px; cursor: pointer;
+    background: rgba(111,227,255,.12); color: var(--cyan);
+    border: 1px solid rgba(111,227,255,.3); border-radius: 8px; padding: 6px 10px;
+    font-family: var(--mono); font-size: 11px;
+  }
+  footer { border-top: 1px solid var(--line); padding: 28px 0 46px; color: var(--muted); font-size: 13px; }
+  footer a { color: var(--cyan); }
+  @media (max-width: 900px) {
+    .hero, .quick { grid-template-columns: 1fr; }
+    .flow, .grid { grid-template-columns: repeat(2, 1fr); }
+    .nav-links a:not(:last-child) { display: none; }
+  }
+  @media (max-width: 560px) {
+    .flow, .grid { grid-template-columns: 1fr; }
+    .hero { padding-top: 44px; }
+    .btn { width: 100%; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="#top"><span class="brand-mark">CS</span> Chronoscope / QNX 8.0</a>
+    <nav class="nav-links">
+      <a href="#report">Report</a>
+      <a href="#evidence">Evidence</a>
+      <a href="#quickstart">Quickstart</a>
+      <a href="https://github.com/mimimoneydev/qnx-chronoscope">GitHub</a>
+      <a class="btn btn-ghost" href="index.html">Codelab</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <div class="wrap hero">
+    <div>
+      <div class="eyebrow">Determinism workbench · QNX Neutrino 8.0</div>
+      <h1>Prove exactly when <span>your code runs.</span></h1>
+      <p class="lede">
+        Chronoscope turns a QNX 8.0 system model into machine-checkable timing evidence:
+        deadline misses, priority inversions, verified configuration fixes and a standalone
+        HTML proof. No pip install. No QNX licence needed for the host tool.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="#quickstart">Run the 60-second quickstart →</a>
+        <a class="btn btn-ghost" href="https://github.com/mimimoneydev/qnx-chronoscope">View the source</a>
+      </div>
+      <div class="micro">Python 3.11+ · standard library only · MIT licensed</div>
+    </div>
+    <div class="logo-card">
+      <img src="assets/chronoscope-logo.png" alt="Chronoscope for QNX 8.0 logo">
+    </div>
+  </div>
+
+  <section id="flow">
+    <div class="wrap">
+      <div class="kicker">One reproducible loop</div>
+      <h2>From a TOML model to a defensible fix</h2>
+      <p class="section-sub">Every step is deterministic, explainable and reproducible from a clean checkout.</p>
+      <div class="flow">
+        <div class="node"><div class="n">01</div><div class="t">Model</div><div class="d">Threads, priorities, channels, partitions, deadlines</div></div>
+        <div class="node"><div class="n">02</div><div class="t">Simulate</div><div class="d">256 priorities, FIFO/RR/SPORADIC, APS, SMP</div></div>
+        <div class="node"><div class="n">03</div><div class="t">Audit</div><div class="d">WCET, jitter, misses, inversion episodes</div></div>
+        <div class="node"><div class="n">04</div><div class="t">Verify fix</div><div class="d">18 counterfactual configurations</div></div>
+        <div class="node"><div class="n">05</div><div class="t">Reconcile</div><div class="d">traceprinter / slog2info / pidin</div></div>
+        <div class="node"><div class="n">06</div><div class="t">Report</div><div class="d">Standalone, offline HTML evidence</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="report">
+    <div class="wrap">
+      <div class="kicker">See the proof</div>
+      <h2>A report you can attach to a review</h2>
+      <p class="section-sub">This animation is made from headless-Chrome captures of the actual generated HTML report and proof page — not a mockup.</p>
+      <div class="preview">
+        <div class="preview-bar">
+          <span><span class="dot"></span> demo/brake-by-wire.html → demo/proof.html</span>
+          <span>offline · standalone · interactive</span>
+        </div>
+        <img src="assets/report-preview.gif" alt="Animated preview of the generated Chronoscope HTML timing report">
+      </div>
+    </div>
+  </section>
+
+  <section id="evidence">
+    <div class="wrap">
+      <div class="kicker">Real QNX 8.0 evidence</div>
+      <h2>Compiled. Booted. Captured.</h2>
+      <p class="section-sub">The target C was built with real SDP 8.0 qcc/mkifs, QNX 8.0.0 booted under QEMU on x86_64 Ubuntu, and genuine target logs are committed.</p>
+      <div class="grid">
+        <div class="card">
+          <div class="label">Build</div>
+          <div class="value">qcc + mkifs</div>
+          <div class="desc">Real QNX SDP 8.0 cross-build logs and bootable IFS. <a href="https://github.com/mimimoneydev/qnx-chronoscope/blob/main/evidence/10-qcc-build.txt">View log</a></div>
+        </div>
+        <div class="card">
+          <div class="label">Boot</div>
+          <div class="value">QNX 8.0.0</div>
+          <div class="desc">QEMU x86_64 under TCG reached login with procnto-smp-instr. <a href="https://github.com/mimimoneydev/qnx-chronoscope/blob/main/evidence/qnx-boot.log">View log</a></div>
+        </div>
+        <div class="card">
+          <div class="label">Target logs</div>
+          <div class="value">19 KB + 13 KB</div>
+          <div class="desc">Genuine slog2info and pidin captures, including priority-boost events. <a href="https://github.com/mimimoneydev/qnx-chronoscope/blob/main/evidence/SUMMARY.md">Evidence ledger</a></div>
+        </div>
+        <div class="card">
+          <div class="label">Tests</div>
+          <div class="value">71 / 71</div>
+          <div class="desc">Linux, macOS and Windows in public CI with Python 3.11–3.13.</div>
+        </div>
+        <div class="card">
+          <div class="label">Result</div>
+          <div class="value">57 → 100</div>
+          <div class="desc">One configuration patch: 2 → 0 misses and 12 → 0 inversions in the model.</div>
+        </div>
+        <div class="card">
+          <div class="label">Video</div>
+          <div class="value">2:47.74</div>
+          <div class="desc">Final demo with a narrated QNX target evidence outro and full transcript. <a href="https://github.com/mimimoneydev/qnx-chronoscope/blob/main/evidence/FINAL_VIDEO_TRANSCRIPT.txt">Transcript</a></div>
+        </div>
+      </div>
+      <p class="section-sub" style="margin-top:22px">
+        Honest boundary: a clean <code>traceprinter</code> dump is still unavailable, so
+        <code>reconcile</code> reports <strong>NO COMPARABLE DATA</strong> rather than claiming
+        measured model-vs-target drift.
+      </p>
+    </div>
+  </section>
+
+  <section id="quickstart">
+    <div class="wrap quick">
+      <div>
+        <div class="kicker">Direct CTA</div>
+        <h2>60-second quickstart</h2>
+        <p class="section-sub">Clone, verify, audit and generate a proof. Nothing to install. No network needed after the clone.</p>
+        <a class="btn btn-primary" href="https://github.com/mimimoneydev/qnx-chronoscope#60-second-quickstart">Open the README version →</a>
+      </div>
+      <div class="code-wrap">
+        <button class="copy" id="copyBtn" type="button">copy</button>
+<pre id="quickCode"><span class="c"># clone and verify</span>
+git clone https://github.com/mimimoneydev/qnx-chronoscope.git
+cd qnx-chronoscope
+python3 -m chronoscope verify
+
+<span class="c"># find a verified fix and write an offline proof</span>
+python3 -m chronoscope fix models/brake-by-wire.toml \
+  --out fixed.toml --report proof.html
+
+<span class="c"># open proof.html — no server, no CDN, no account</span></pre>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    Chronoscope for QNX 8.0 · MIT licensed ·
+    <a href="https://github.com/mimimoneydev/qnx-chronoscope">Repository</a> ·
+    <a href="index.html">Codelab</a> ·
+    <a href="https://github.com/mimimoneydev/qnx-chronoscope/blob/main/evidence/SUMMARY.md">Evidence</a>
+    <br>QNX is a trademark of BlackBerry Limited. This project is independent and non-commercial.
+  </div>
+</footer>
+
+<script>
+  const btn = document.getElementById('copyBtn');
+  btn.addEventListener('click', async () => {
+    const text = document.getElementById('quickCode').innerText;
+    try {
+      await navigator.clipboard.writeText(text);
+      btn.textContent = 'copied';
+      setTimeout(() => { btn.textContent = 'copy'; }, 1600);
+    } catch (e) {
+      btn.textContent = 'select manually';
+      setTimeout(() => { btn.textContent = 'copy'; }, 1600);
+    }
+  });
+</script>
+</body>
+</html>

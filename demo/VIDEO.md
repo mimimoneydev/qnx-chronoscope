@@ -75,6 +75,7 @@ Demo (all terminal output is real, captured at build time):
   01:56  Codelab, CI, tests and MIT licence
 
 Repository: https://github.com/mimimoneydev/qnx-chronoscope
+Landing:    https://mimimoneydev.github.io/qnx-chronoscope/landing.html
 Codelab:    https://mimimoneydev.github.io/qnx-chronoscope/
 License:    MIT
 

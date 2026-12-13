@@ -320,6 +320,7 @@ def render_html() -> str:
   <div class="foot">Chronoscope for QNX 8.0<br>
     <a href="{REPO_URL}">Repository</a> &middot;
     <a href="{REPO_URL}/blob/main/codelab/README.md">Markdown version</a><br>
+    <a href="landing.html">Product landing page</a><br>
     MIT licensed. QNX is a trademark of BlackBerry Limited.</div>
 </aside>
 <main>
