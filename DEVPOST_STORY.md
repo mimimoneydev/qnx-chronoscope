@@ -41,7 +41,10 @@ It also imports `traceprinter`, `slog2info` and `pidin` output, lints `mkifs`
 buildfiles, and writes a standalone HTML proof I can attach to a review. All
 of that runs with Python and no QNX licence. I'm careful about the boundary:
 the "verified fix" is verified by re-simulation on my model of the Neutrino
-scheduler, not by measuring `procnto` on hardware yet.
+scheduler. Genuine QNX 8.0 target logs now prove that the compiled code ran
+and that message-driven priority boosts happened, but they are not a WCET
+measurement of `procnto`, and `reconcile` honestly reports `NO COMPARABLE DATA`
+instead of inventing drift numbers.
 
 ---
 
@@ -56,12 +59,18 @@ partitioning and SMP runmasks.
 
 On the target side I wrote a small C probe library, a `/dev/chronoscope`
 resource manager, an instrumented `mkifs` image and the brake-by-wire demo.
+The compiled resource manager uses `resmgr_attach()`/`io_devctl()`; the demo
+uses `ChannelCreate()`, `MsgSend()`/`MsgReceive()`/`MsgReply()`,
+`procmgr_ability(PROCMGR_AID_PRIORITY)` and `slog2f()`/`slog2_register()`.
 The loop is always the same: model → simulate → audit → fix verified by
 counterfactual re-simulation → reconcile against a target trace → publish the
-evidence. 71 tests pin the scheduler semantics, CI runs them across Linux,
-macOS and Windows, and a drift gate fails the build if generated artifacts
-change. The 11-step codelab and the 2:14 demo video were generated from real
-CLI output.
+evidence.
+
+71 tests pin the scheduler semantics, CI runs them across Linux, macOS and
+Windows, and a drift gate fails the build if generated artifacts change. The
+11-step codelab, the one-page landing view, two direction-driven GIF diagrams
+and the 2:47.74 demo video were all produced from real output. The public demo
+is at https://www.youtube.com/watch?v=TApoF32CNp8.
 
 ---
 
@@ -82,12 +91,15 @@ runner and compiled the real thing. That was worth the wait: the actual
 could — the variadic `procmgr_ability()` API, removed `SIGEV_PULSE_INIT` and
 `SETIOV` helpers, pthread moving into libc, and changes to the `mkifs`
 buildfile. All are fixed and the compiled binaries plus logs are in
-`evidence/`. I then booted QNX 8.0.0 under QEMU on an x86_64 Ubuntu server and
-ran the compiled demo there, capturing real `slog2info` and `pidin` output.
-That setup was its own puzzle: no `/dev/kvm`, so QEMU ran under TCG, plus QNX's
-launcher needed a bridge, an SSH identity path and a headless graphics fix.
-A clean `traceprinter` dump is still missing, and I say so instead of claiming
-measured model-vs-target drift.
+`evidence/`.
+
+I then booted QNX 8.0.0 under QEMU on an x86_64 Ubuntu server and ran the
+compiled demo there. That setup was its own puzzle: no `/dev/kvm`, so QEMU ran
+under TCG, plus QNX's launcher needed a bridge, an SSH identity path and a
+headless graphics fix. I captured genuine `slog2info` output (including
+`PRIORITY_BOOST brake_server 20 -> 50`) and a real `pidin` snapshot confirming
+`procnto-smp-instr`. A clean `traceprinter` dump is still missing, and I say so
+instead of claiming measured model-vs-target drift.
 
 Smaller annoyances were real too. One CI push showed every test green but the
 job red because `setup-python` tried to cache a pip directory this
@@ -105,16 +117,16 @@ I'm also proud that the tool is boring to install. One clone, no pip packages,
 71 tests green on three operating systems in public CI. Every HTML report is
 standalone, so a judge can open it offline and see the exact failure and fix.
 The 11-step codelab teaches someone else to find a priority inversion in about
-40 minutes, which feels like a better contribution than the tool alone. The
-one-page landing view pulls it together: the logo, an animated preview captured
-from the real generated HTML report, the QNX evidence strip and a direct
-60-second quickstart button.
+40 minutes. The one-page landing view pulls it together: the logo, an animated
+preview captured from the real generated HTML report, the QNX evidence strip
+and a direct 60-second quickstart button.
 
 And I'm proud of the real QNX evidence. It would have been easy to say "the C
 should compile"; instead there are genuine QNX 8.0 binaries, a bootable IFS, a
-real QNX 8.0.0 boot log, target `slog2info`/`pidin` captures and a short
-target-output clip appended to the video. The compiler output and target logs
-are all in `evidence/`.
+real QNX 8.0.0 boot log, target `slog2info`/`pidin` captures, a final 2:47.74
+video with a narrated evidence outro, a full transcript and two professional
+architecture/data-flow GIFs. The compiler output, target logs and video are
+all linked from the README and `evidence/`.
 
 ---
 
@@ -133,6 +145,9 @@ the real QNX toolchain taught me a second lesson: documentation and tests are
 not the same as a compiler. The build found API breaks I had no way to see on
 the host.
 
+Booting the target taught me a third lesson: "we compiled it" and "we ran it"
+are different claims, and only one of them survives scrutiny. The serial
+console, `slog2info` and `pidin` gave me evidence I could commit to the repo.
 The mundane lesson stuck too: if you want someone to trust a number, make it
 reproducible from a clean checkout. That's why CI checks generated artifacts
 for drift.
@@ -141,10 +156,10 @@ for drift.
 
 ## What's next for QNX 8.0 Chronoscope
 
-First, close the remaining measurement gap. The target binaries now compile
-with real SDP 8.0 and QNX 8.0.0 boots under QEMU with genuine `slog2info` and
+First, close the remaining measurement gap. The target binaries compile with
+real SDP 8.0 and QNX 8.0.0 boots under QEMU with genuine `slog2info` and
 `pidin` output, but I still want a clean `traceprinter` dump so `reconcile` can
-publish measured model-vs-target drift instead of NO COMPARABLE DATA. After
+publish measured model-vs-target drift instead of `NO COMPARABLE DATA`. After
 that, I'd like `reconcile` to calibrate WCET automatically from those traces
 so the model improves every time it runs on hardware.
 
@@ -166,8 +181,14 @@ tool rather than a hackathon one-off.
 * Every number above is reproducible from a clean checkout with
   `python3 -m chronoscope verify` and `python3 -m chronoscope fix
   models/brake-by-wire.toml --out fixed.toml --report proof.html`.
-* The real compiler output is in `evidence/10-qcc-build.txt` and
-  `evidence/11-qnx-binaries.txt`; binaries are in `evidence/qnx-target/`.
+* Real compiler output: `evidence/10-qcc-build.txt` and
+  `evidence/11-qnx-binaries.txt`; binaries in `evidence/qnx-target/`.
+* Real target evidence: `evidence/qnx-boot.log`, `evidence/chronoscope.slog`,
+  `evidence/pidin.txt` and `evidence/qnx-demo-output.txt`.
+* Public demo: https://www.youtube.com/watch?v=TApoF32CNp8
+  (2:47.74). Transcript: `evidence/FINAL_VIDEO_TRANSCRIPT.txt`.
+* Diagrams: `docs/assets/system-architecture.gif` and
+  `docs/assets/local-data-flow.gif`, generated by `demo/generate_diagrams.py`.
 * The admission that no clean `traceprinter` dump and no measured model-vs-target
   drift exist yet is intentional. QNX engineers are the judges — a fabricated
   trace would be spotted immediately.
