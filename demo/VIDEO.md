@@ -3,6 +3,10 @@
 **File:** `demo/chronoscope-demo.mp4` (H.264 1920×1080 30 fps / AAC,
 `00:02:14.63` — under the Devpost 3-minute limit).
 
+**YouTube thumbnail:** `docs/assets/chronoscope-youtube-thumbnail.png`
+(1280×720, 16:9). Use it when publishing the video; the artwork uses the
+project logo's blue/cyan/gold identity and contains no third-party marks.
+
 The video is **original**: every terminal block is live CLI output captured at
 build time, every report panel is a screenshot of the generated standalone
 HTML, every code excerpt is copied from this repository, and the narration is
